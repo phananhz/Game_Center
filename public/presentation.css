@@ -1,0 +1,148 @@
+.fullscreen-toggle{white-space:nowrap}
+.focus-game .header{position:sticky;top:0;z-index:12;background:#f5f1e8;padding-top:4px!important;padding-bottom:4px!important}
+.focus-game .header .brand,.focus-game .header>span,.focus-game .table-heading,.focus-game .game-top,.focus-game footer{display:none}
+.focus-game main{max-width:none!important;padding:0 6px!important}
+.focus-game #arena.arena{height:calc(100vh - 48px);height:calc(100dvh - 48px);min-height:320px}
+.game-result-emblem{margin:4px auto 14px;text-align:center;font-size:60px;line-height:1.2;color:#9b7e56;animation:result-emblem .6s ease both}
+.game-result-emblem.victory{color:#c28a29;text-shadow:0 5px 20px #e8c46a88}
+.game-result-emblem.defeat{color:#7c81a5}
+.game-result-emblem~.result-art{display:none}
+#dialog-content,#dialog-body{position:relative}
+.game-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:12px}
+.game-confetti span{position:absolute;top:-15px;width:8px;height:14px;animation:game-confetti 2.2s ease-in both}
+@keyframes result-emblem{from{opacity:0;transform:scale(.6) rotate(-15deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes game-confetti{to{transform:translateY(600px) rotate(500deg);opacity:0}}
+.no-motion .game-confetti,.reduced-motion .game-confetti{display:none}
+@media(prefers-reduced-motion:reduce){.game-result-emblem,.game-confetti span{animation:none}.game-confetti{display:none}}
+.trade-columns{display:flex;gap:14px;margin:14px 0;align-items:stretch}
+.trade-columns>section{flex:1;min-width:0;padding:12px;border:1px solid #d3d5c6;border-radius:12px;background:#f4f1e8}
+.trade-columns h3{font-size:16px;margin:0 0 10px}
+#dialog-content .trade-columns label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;min-height:36px}
+#dialog-content .trade-columns input[type=number]{width:85px;max-width:50%;box-sizing:border-box;font-size:16px}
+#dialog-content .trade-columns input[type=checkbox]{flex-shrink:0;width:20px;height:20px}
+.trade-summary{padding:12px;border-radius:8px;background:#e6ede5;font-size:13px;line-height:1.7}
+.event-card-face{padding:18px;border-radius:14px;border:2px solid #c6a568;background:#fff3d8;color:#344a43;animation:event-reveal .38s ease-out both;transform-origin:center}
+.event-card-face p:first-child{font-family:Georgia,serif;font-size:23px!important;font-weight:bold}
+@keyframes event-reveal{from{opacity:0;transform:perspective(700px) rotateY(-65deg)}to{opacity:1;transform:perspective(700px) rotateY(0)}}
+.no-motion .event-card-face{animation:none}
+@media(prefers-reduced-motion:reduce){.event-card-face{animation:none}}
+@media(max-width:600px) and (orientation:portrait){.trade-columns{flex-direction:column}}
+#tile-detail table caption{text-align:left;font-weight:600;padding:8px 0;color:#354c46}
+#tile-detail .current-rent{background:#e3ecd9;font-weight:700}
+.asset-group{border:1px solid #ddd6c5;border-left:5px solid;border-radius:10px;padding:12px;margin:12px 0;background:#faf7ee}
+.asset-row{padding:8px 0;border-top:1px solid #e0dbcd}.asset-row p{margin:5px 0}.asset-row p:first-child{font-weight:600}
+#dialog-content .asset-row button:disabled,#dialog-content .asset-group button:disabled{opacity:.45;cursor:default}
+.series-score{padding:14px;border:1px solid #c4cbb7;border-radius:12px;margin:15px 0;background:#edf1e5}.series-score h3{font-size:16px;margin:0 0 10px}.series-score p{margin:5px 0!important}
+.game-top{gap:7px;flex-wrap:wrap}#mode-status{margin-right:auto}
+.pending-trade{margin-top:8px;padding:8px 12px;border:1px solid #d5dbc9;border-radius:10px;background:#f8f8ed;font-size:13px}
+.pending-trade[hidden]{display:none}
+.pending-trade p{margin:4px 0 8px}
+.pending-trade button{margin:0 6px 2px 0;padding:7px 12px}
+#trade-feedback{margin:4px 0;color:#3f6251;font-size:12px}
+#trade-feedback:empty{display:none}
+.deed-build-group{margin:8px 0 12px;padding:8px;border:1px solid #d5dbc9;border-radius:8px;background:#f0f3e8}
+.deed-build-group button{display:block;width:100%;margin:6px 0 0;text-align:left;white-space:normal}
+#dialog-content .trade-property{justify-content:flex-start!important;min-height:44px;padding:8px;border:1px solid #ccc9ba;border-radius:8px;background:#fffdf5;box-sizing:border-box}
+#dialog-content .trade-property:has(input:checked){border-color:#597e5c;background:#e6efdc}
+#dialog-content .trade-property.unavailable{opacity:.6}
+.trade-columns>section>div{max-height:210px;overflow:auto}
+#dialog-content .asset-row button{min-height:40px}
+#dialog-content .asset-row p:not(:first-child){font-size:11px;color:#6b7066}
+@media(orientation:landscape) and (max-height:600px){.trade-columns>section>div{max-height:125px}.trade-columns{gap:8px;margin:8px 0}.trade-columns>section{padding:8px}}
+/* A wide trade sheet keeps the two sides and final offer visible together. */
+#dialog.trade-overlay{display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.trade-overlay .dialog{width:960px;max-width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:22px 26px;border-radius:12px;overflow:auto}
+.trade-overlay #dialog-title{font-size:28px;margin:0 35px 14px 0}
+#dialog-content .trade-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+#dialog-content .trade-topbar label{display:flex;align-items:center;gap:12px;margin:0;font-size:13px}
+#dialog-content .trade-topbar select{width:190px;margin:0;padding:9px 12px;font-size:15px}
+#dialog-content .trade-topbar p{margin:0;font-size:13px;white-space:nowrap}
+.trade-overlay .trade-columns{gap:16px;margin:0}
+.trade-overlay .trade-columns>section{padding:12px 14px;border-radius:10px;border-color:#d1d5ca;background:#f4f3ec}
+.trade-overlay .trade-columns h3{font-size:17px;margin:0 0 8px}
+#dialog-content .trade-columns .trade-asset-list{height:160px;max-height:160px;overflow:auto;padding-right:4px}
+#dialog-content .trade-property{justify-content:flex-start!important;gap:10px;padding:8px 10px;min-height:48px;border-left-width:4px;margin:0 0 6px!important}
+#dialog-content .trade-property span{display:block;min-width:0}
+#dialog-content .trade-property strong{display:block;font-size:13px;line-height:1.3}
+#dialog-content .trade-property small{display:block;font-size:11px;color:#747d6b;margin-top:3px}
+#dialog-content .trade-property input[type=checkbox]{margin:0;width:19px;height:19px}
+#dialog-content .trade-columns input[type=number]{width:110px;margin:0;padding:8px 10px}
+#dialog-content .trade-columns>section>label{padding-top:8px;margin-bottom:0;border-top:1px solid #d8ddcf}
+.trade-overlay .trade-advanced{margin:10px 0;font-size:12px}
+.trade-overlay .trade-advanced summary{cursor:pointer}
+#dialog-content .trade-advanced label{margin:8px 12px 0 0}
+.trade-overlay .trade-summary{padding:10px 14px;margin:10px 0 0;border:1px solid #c9d6c5;background:#edf2e9;border-radius:8px}
+#dialog-content .trade-summary p{margin:2px 0;font-size:13px;line-height:1.5}
+#dialog-content .trade-summary p:last-child{font-weight:600;margin-top:6px}
+#dialog-content .trade-probability{font-size:12px;margin:8px 0;color:#486044}
+#dialog-content .trade-validation{font-size:12px;margin:6px 0;color:#a14b32}
+#dialog-content .quick-sale-prices{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#dialog-content .quick-sale-prices button{padding:6px 10px;min-height:32px;margin:0;font-size:11px;border:1px solid #c3cdba;background:#fffdf6;color:#345044}
+#dialog-content .trade-actions{position:sticky;bottom:-22px;display:flex;justify-content:flex-end;gap:8px;margin:12px 0 -6px;padding:10px 0;background:#fffdf6;border-top:1px solid #e1e0d3;z-index:2}
+#dialog-content .trade-actions button{margin:0;padding:9px 18px;min-height:40px;font-size:13px}
+#dialog-content .trade-actions button:first-child{background:transparent;border:1px solid #c4cbbd;color:#435e4b;margin-right:auto}
+#dialog-content .trade-actions button:disabled{opacity:.45;cursor:default}
+@media(orientation:landscape) and (max-height:600px){
+ #dialog.trade-overlay{padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
+ .trade-overlay .dialog{padding:14px 18px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
+ .trade-overlay #dialog-title{font-size:22px;margin-bottom:8px}
+ #dialog-content .trade-topbar{margin-bottom:8px}
+ .trade-overlay .trade-columns{gap:10px}
+ .trade-overlay .trade-columns>section{padding:8px 10px}
+ #dialog-content .trade-columns .trade-asset-list{height:110px;max-height:110px}
+ #dialog-content .trade-property{min-height:40px;padding:5px 8px}
+ #dialog-content .trade-actions{bottom:-14px;padding:8px 0}
+}
+@media(max-width:600px) and (orientation:portrait){
+ .trade-overlay .dialog{padding:18px 14px}
+ #dialog-content .trade-topbar{align-items:flex-start;flex-direction:column;gap:8px}
+ .trade-overlay .trade-columns{flex-direction:column;gap:10px}
+ #dialog-content .trade-columns .trade-asset-list{height:130px;max-height:130px}
+ #dialog-content .trade-actions{bottom:-18px;gap:5px}
+ #dialog-content .trade-actions button{padding:8px 11px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:600px) and (min-width:640px){
+ .trade-overlay #dialog-content{display:grid;grid-template-columns:minmax(0,1fr) 230px;grid-template-areas:'title title' 'top top' 'columns advanced' 'columns prices' 'columns summary' 'columns probability' 'columns validation' 'actions actions';gap:4px 14px}
+ .trade-overlay #dialog-title{grid-area:title;margin-bottom:3px}
+ .trade-overlay .trade-topbar{grid-area:top}
+ .trade-overlay .trade-columns{grid-area:columns;align-self:start}
+ .trade-overlay .trade-advanced{grid-area:advanced;margin:0}
+ .trade-overlay .quick-sale-prices{grid-area:prices;margin:0!important}
+ .trade-overlay .trade-summary{grid-area:summary;margin:0;padding:8px 10px;align-self:start}
+ .trade-overlay .trade-probability{grid-area:probability;margin:0!important}
+ .trade-overlay .trade-validation{grid-area:validation;margin:0!important}
+ .trade-overlay .trade-validation:empty{display:none}
+ .trade-overlay #dialog-content .trade-actions{grid-area:actions;position:static;margin:4px 0 0;padding:6px 0 0}
+ .trade-overlay #dialog-content .trade-summary p{font-size:11px;line-height:1.4}
+ #dialog-content .trade-topbar select{padding:5px 10px}
+}
+#dialog.assets-overlay{display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
+.assets-overlay .dialog{width:960px;max-width:100%;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);margin:auto;padding:18px 22px;overflow:auto}
+.assets-overlay #dialog-title{margin:0 36px 12px 0;font-size:26px;line-height:1.2}
+.assets-layout{display:flex;align-items:stretch;gap:14px}
+.assets-overview,.assets-inventory{min-width:0;max-height:52vh;max-height:52dvh;overflow:auto;padding:10px 14px;border:1px solid #d3d5c6;border-radius:9px;background:#f4f3ec}
+.assets-overview{width:34%;flex-shrink:0}
+.assets-inventory{flex:1}
+.assets-overlay #dialog-content p{margin:4px 0;line-height:1.45}
+.assets-overlay .assets-debt-balance{font-weight:700;color:#743621}
+.assets-overlay .asset-advice{border-top:1px solid #d3d5c6;margin-top:8px;padding-top:6px}
+.assets-overlay .asset-group{padding:7px 10px;margin:0 0 8px}
+.assets-overlay .asset-row{padding:5px 0}
+.assets-overlay .asset-row:first-child{border-top:0}
+.assets-overlay .asset-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.assets-overlay .asset-actions p{flex-basis:100%}
+.assets-overlay #dialog-content button{margin:3px 0;padding:7px 11px;min-height:36px}
+.assets-overlay #dialog-content button:disabled{opacity:.5}
+.assets-footer{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:6px;border-top:1px solid #d3d5c6}
+@media(orientation:landscape) and (max-height:600px){
+ .assets-overlay .dialog{padding:12px 16px}
+ .assets-overlay #dialog-title{font-size:22px;margin-bottom:7px}
+ .assets-overview,.assets-inventory{padding:7px 9px;max-height:55vh;max-height:55dvh}
+ .assets-footer{margin-top:7px}
+}
+@media(orientation:portrait) and (max-width:580px){
+ .assets-layout{display:block}
+ .assets-overview{width:100%;max-height:22vh;margin-bottom:8px}
+ .assets-inventory{max-height:42vh}
+ .assets-overlay .dialog{padding:12px 14px}
+}

@@ -1,0 +1,181 @@
+@media(max-width:700px){
+ html,body{max-width:100%;overflow-x:hidden}main{padding:0 8px!important}.header{flex-wrap:wrap;gap:8px;padding:10px!important}.header>span{display:none}.header button{min-height:40px}button,select{touch-action:manipulation}input,select{max-width:100%;font-size:16px} .overlay{padding:10px}.dialog{max-height:85vh;overflow:auto;width:100%;box-sizing:border-box}
+ #arena.arena{height:620px;min-height:620px;margin:0;border-radius:20px}.arena .seat-north{top:12px}.arena .seat-west{left:4px;top:150px}.arena .seat-east{right:4px;top:150px}.arena .opponent{width:105px}.arena .seat-badge{min-width:0;padding:5px;max-width:105px}.arena .seat-badge strong{font-size:10px}.arena .avatar{width:25px;height:25px;line-height:25px;font-size:17px;margin-right:5px}.arena .bot-fan{width:100px;transform:scale(.6);transform-origin:50% 0;margin-top:8px}.arena .table-center{top:260px;width:220px;margin-left:-110px}.arena .center-cards{margin:10px 0}.arena .deck-area,.arena .discard-area{width:100px}.arena .player-zone{position:absolute;margin:0;left:6px;right:6px;bottom:12px}.arena .player-seat{width:270px;box-sizing:border-box}.arena #hand{justify-content:flex-start;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:14px 8px;max-width:100%;box-sizing:border-box}.arena #hand .card{flex-shrink:0;width:64px;height:94px;margin-left:-10px}.arena #hand .card:first-child{margin-left:0}.arena #hand .symbol{font-size:30px;line-height:82px}.arena .orbit{left:12%;right:12%;top:150px;height:330px}.bottom{display:flex;flex-wrap:wrap;gap:7px}.bottom button{min-height:40px}
+ .settings{padding:12px!important;display:flex;flex-wrap:wrap;gap:12px}.settings label{width:100%;margin:0}#welcome>label{display:block;margin:12px 0}#welcome h1{font-size:36px}#players{display:flex;flex-wrap:wrap}.player{flex:1 1 40%;box-sizing:border-box}.board-scroll{overflow-x:auto;padding-bottom:8px}#board{min-width:560px;padding-bottom:0!important;height:400px;box-sizing:border-box}#center{padding:8px!important}#center #controls button,#center .dice-actions button{min-height:36px;font-size:12px}#center #status{font-size:12px}.tile,.tile-land b,.tile small{font-size:8px}#assets{display:flex;flex-wrap:wrap;gap:6px}#assets button{min-height:40px}.property-sidebar{box-sizing:border-box}
+}
+@media(max-height:500px) and (orientation:landscape){#arena.arena{min-height:560px;height:560px}.arena .table-center{top:185px}.arena .seat-west,.arena .seat-east{top:130px}}
+/* Phone landscape: compact seats around the table, with a swipeable hand. */
+@media (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
+  html,body{max-width:100%;overflow-x:hidden}
+  main{padding:0 8px!important}
+  .header{padding:5px 10px!important;min-height:34px;display:flex;flex-wrap:wrap;gap:6px}
+  .header>span{display:none}
+  .header .brand{font-size:21px}
+  .header button{min-height:32px;padding:5px 10px;font-size:11px}
+  
+  .table-heading{padding:4px 0;min-height:35px}
+  .table-heading h1{font-size:23px;margin:0}
+  .table-heading .eyebrow{display:none}
+  .table-tools{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+  .table-tools .small{padding:6px 10px;font-size:11px}
+  .motion-option{width:auto;margin:0;font-size:10px}
+  #arena.arena{height:calc(100vh - 90px);height:calc(100dvh - 78px);min-height:300px;margin:0;border-width:3px;border-radius:16px}
+  .arena .opponent{width:125px}
+  .arena .seat-north{top:5px;left:50%;margin-left:-62px}
+  .arena .seat-west{top:42px;left:8px}
+  .arena .seat-east{top:42px;right:8px}
+  .arena .seat-badge{display:inline-flex;min-width:0;max-width:125px;padding:4px 7px;text-align:left;border-radius:25px}
+  .arena .seat-badge strong{font-size:10px}
+  .arena .seat-badge span:not(.avatar){font-size:9px;margin-top:1px}
+  .arena .avatar{width:24px;height:24px;line-height:24px;font-size:16px;margin:0 5px 0 0}
+  .arena .bot-fan{width:120px;height:42px;margin:5px auto 0;transform:scale(.5)!important;transform-origin:50% 0}
+  .arena .seat-north .bot-fan{display:none}
+  .arena .table-center{top:49px;width:220px;margin-left:-110px}
+  .arena .center-cards{margin:5px 0 3px;display:flex;justify-content:center;gap:15px}
+  .arena .deck-area,.arena .discard-area{width:75px}
+  .arena .table-center .card,.arena .draw-deck,.arena #top-card{width:46px;height:65px;border-width:2px;margin-bottom:3px}
+  .arena .table-center .card .symbol{font-size:25px;line-height:59px}
+  .arena .draw-deck{font-size:16px;line-height:16px}
+  .arena .draw-deck span{font-size:7px;margin-top:3px}
+  .arena .deck-caption{font-size:8px;margin-top:2px}
+  .arena .felt-label{font-size:7px;letter-spacing:.5px}
+  .arena #color-indicator{font-size:8px;padding:3px 8px}
+  .arena .orbit{top:30px;left:18%;right:18%;height:180px}
+  .arena .player-zone{position:absolute;margin:0;bottom:3px;left:8px;right:8px}
+  .arena .player-seat{width:245px;padding:3px 7px;min-height:30px;box-sizing:border-box}
+  .arena .player-seat strong{font-size:10px}
+  .arena .player-seat>div>span{font-size:9px;margin-top:0}
+  .arena .uno-button{min-height:30px;padding:5px 14px;font-size:11px}
+  .arena .hand-heading{margin-top:2px}
+  .arena .hand-heading h2,.arena .hand-hint{font-size:9px;margin:0}
+  .arena #hand{display:flex;justify-content:flex-start;min-height:0;height:81px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:6px 12px 3px;box-sizing:border-box;max-width:100%;-webkit-overflow-scrolling:touch}
+  .arena #hand .card{flex:0 0 48px;width:48px;height:69px;margin:0 -6px 0 0;border-width:2px}
+  .arena #hand .symbol{font-size:25px;line-height:61px}
+  .arena #hand .corner{font-size:9px}
+  .arena .action-toast{top:38px;font-size:10px}
+  .table-status{padding:3px 0;min-height:0}
+  .table-status #turn-status{margin:3px 0;font-size:11px}
+  .overlay{padding:8px}.dialog{max-height:88vh;overflow:auto;box-sizing:border-box}
+  .game-top{padding-top:3px;min-height:30px}
+  #players{display:flex;flex-wrap:nowrap;margin:4px 0;gap:4px}
+  #players .player{min-width:0;min-height:40px;flex:1;padding:5px 4px 5px 36px;margin:0;box-sizing:border-box}
+  .player-avatar{width:25px;height:25px;left:5px;top:6px}
+  .player strong{font-size:12px}.player span{font-size:9px;margin-top:2px}
+  .layout{display:block}.board-column{width:100%;padding:0}
+  .board-scroll{overflow-x:auto;padding:0;border-radius:12px}
+  #board{width:100%;min-width:0;height:calc(100vh - 135px);min-height:230px;padding-bottom:0!important;border-width:3px;border-radius:12px;box-sizing:border-box}
+  #center{top:12%;height:76%;padding:4px 8px!important;box-sizing:border-box;overflow:auto;justify-content:flex-start}
+  #center>.eyebrow,#center h2{display:none}
+  #center #dice{height:36px;min-height:36px;transform:none;padding:0;margin:0}
+  #center .dice-face{width:34px;height:34px;margin:0 6px;border-radius:7px}
+  #center .dot{width:6px;height:6px}
+  #center .d0,#center .d3,#center .d6{left:5px}#center .d1,#center .d4,#center .d7{left:14px}#center .d2,#center .d5,#center .d8{left:23px}
+  #center .d0,#center .d1,#center .d2{top:5px}#center .d3,#center .d4,#center .d5{top:14px}#center .d6,#center .d7,#center .d8{top:23px}
+  #center .dice-actions{margin-top:4px}#center .dice-actions button,#center #controls button{min-height:32px;padding:5px 12px;font-size:11px}
+  #center .play-panel{width:95%;margin-top:4px;padding:4px 6px;box-sizing:border-box}
+  #center #status{font-size:10px;margin:0}#center .event-message{font-size:9px;margin:3px 0}
+  #center #bank{font-size:7px;margin:3px 0}
+  .tile,.tile-land b,.tile small{font-size:7px}.tile{padding:5px 1px 0}.tile .stripe{height:3px}.tile .landmark-thumb{height:28%;margin:0}
+  .property-sidebar{position:static;width:100%;max-height:none;margin-top:10px;padding:12px;box-sizing:border-box}
+  #assets{display:flex;flex-wrap:wrap;gap:6px}#assets button{width:auto;min-height:36px}
+  .bottom{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0;padding:4px 0}.bottom button{min-height:34px}
+}
+
+/* Keep decisions inside the empty board area and leave the property ring clear. */
+@media (max-width:1100px) and (pointer:coarse), (max-width:700px) {
+  .arena,#board,.board-scroll{box-shadow:none}
+  .table-grain{display:none}
+  .arena .orbit{box-shadow:none}
+  .arena .card,.arena .mini-back,.arena .seat-badge,.arena .player-seat{box-shadow:none}
+  .arena .card .symbol{text-shadow:none}
+  .arena .card:before{box-shadow:none}
+  .arena.wild-shift,.arena.direction-change .orbit,.moving .current{animation:none}
+  .opponent.active .seat-badge,.player-seat.active{box-shadow:0 0 0 2px #f2d49655}
+  .flying-card{box-shadow:none!important;will-change:transform,opacity;backface-visibility:hidden}
+  .flying-card:before,.flying-card:after{box-shadow:none}
+  .tile{transition:none;box-shadow:none}
+  .tile:hover{z-index:auto}
+  .tile.current{box-shadow:inset 0 0 0 2px #f0b95a}
+  .rolling .dice-face{animation:mobile-dice .45s ease both}
+  .rolling .dice-face:nth-child(2){animation-delay:.04s}
+  #center{left:12%;width:76%;top:12%;height:76%;border:0;box-shadow:none;border-radius:12px;overflow:auto}
+  #center:before,#center:after{display:none}
+  #center #controls input{font-size:16px}
+  .property-sidebar{box-shadow:none}
+  .tile-land b{white-space:normal}
+}
+@media (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
+  main{padding-left:max(6px,env(safe-area-inset-left))!important;padding-right:max(6px,env(safe-area-inset-right))!important}
+  #board{height:calc(100vh - 100px);height:calc(100dvh - 100px);min-height:270px}
+  #players .player{min-height:34px;padding-top:3px;padding-bottom:3px}
+  #players .player strong{font-family:inherit;font-size:10px;line-height:1.2;padding-right:8px}
+  #players .player span{font-size:9px}
+  #players .player-avatar{width:22px;height:22px;top:5px}
+  #center{display:grid;grid-template-columns:110px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;gap:6px 12px;padding:8px!important}
+  #center #dice{grid-column:1;grid-row:1;align-self:end}
+  #center .dice-actions{grid-column:1;grid-row:2;align-self:start;margin:0;display:flex;flex-direction:column;gap:4px}
+  #center .dice-actions button{width:100%;margin:0;min-height:36px}
+  #center .dice-actions p{font-size:10px;margin:2px}
+  #center .play-panel{grid-column:2;grid-row:1 / 3;width:100%;max-width:none;max-height:100%;margin:0;padding:8px;background:#172c4055;overflow:auto}
+  #center #status{font-size:12px;line-height:1.4}
+  #center #controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}
+  #center #controls button{min-height:36px;margin:0;font-size:12px}
+  #center #controls p{width:100%;font-size:11px}
+  #center .event-message{font-size:10px;line-height:1.4}
+  #center #bank{grid-column:1 / 3;font-size:8px;margin:0}
+  .tile,.tile-land b{font-size:8px;line-height:1.1}
+  .tile small{display:block;position:absolute;bottom:1px;left:14px;right:18px;margin:0;font-size:8px;line-height:10px;font-weight:600;text-align:center;color:#29384a;background:#fff9e9e6;border-radius:2px}
+  .tile .landmark-thumb{height:32%}
+  .tile .ownership-flag{font-size:7px;min-width:15px;height:10px;line-height:9px}
+  .tile .token{width:11px;height:11px;font-size:7px;line-height:8px;border-width:1px}
+  .game-top{min-height:26px}.game-top button{padding:4px 10px;min-height:28px}
+  .property-sidebar{display:block;padding:12px;margin-top:8px}
+  .property-sidebar .deed-hero{float:left;width:110px;max-height:70px;margin:0 12px 8px 0}
+  .property-sidebar .assets-title{clear:both;margin-top:12px}
+  .focus-game #board{height:calc(100vh - 85px);height:calc(100dvh - 85px)}
+}
+@keyframes mobile-dice{0%{transform:translateY(-8px) rotate(-20deg)}45%{transform:translateY(3px) rotate(15deg)}100%{transform:translateY(0) rotate(-6deg)}}
+@media (max-width:1100px) and (pointer:coarse), (max-width:700px){
+ .property-sidebar{scroll-margin-top:12px;border:1px solid #d4cdbb;border-radius:14px}
+ .property-sidebar h2{font-size:22px;margin:8px 0}
+ #tile-detail table{font-size:13px}#tile-detail td{padding:7px 9px}
+ #tile-detail button{min-height:40px;font-size:12px}
+ .travel-token{transition:transform .1s linear;will-change:transform;box-shadow:none}
+ .overlay{padding:8px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));box-sizing:border-box}
+ .dialog{width:min(680px,100%);max-height:90vh;max-height:90dvh;overflow:auto;padding:20px;box-sizing:border-box}
+ .event-card-face{padding:12px}.event-card-face p{font-size:12px!important;line-height:1.5}
+ .event-card-face p:first-child{font-size:20px!important}
+}
+/* Extra players occupy a compact row, leaving the hand and center usable. */
+.arena.many-players .opponents{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:5px;align-items:flex-start}
+.arena.many-players .opponent{position:relative;left:auto;right:auto;top:auto;margin:0;width:auto;min-width:0;flex:1;text-align:center}
+.arena.many-players .seat-badge{min-width:0;width:100%;box-sizing:border-box;padding:5px;justify-content:center}
+.arena.many-players .seat-badge strong{font-size:10px;white-space:normal}
+.arena.many-players .bot-fan{width:100%;transform:scale(.55)!important;transform-origin:50% 0;height:48px;margin-top:5px}
+.arena.many-players .avatar{width:24px;height:24px;line-height:24px;font-size:16px;margin-right:5px}
+.rule-decisions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:8px 0}
+.rule-decisions:empty{display:none}.rule-decisions p{margin:4px;font-size:12px}.rule-decisions button{min-height:40px}
+@media(orientation:landscape) and (max-height:600px) and (max-width:1100px){
+ .arena.many-players .opponents{left:5px;right:5px;top:5px;gap:3px}
+ .arena.many-players .bot-fan{display:none}
+ .arena.many-players .seat-badge{padding:4px;display:block;border-radius:12px}
+ .arena.many-players .avatar{display:none}
+ .arena.many-players .table-center{top:58px}
+ .rule-decisions{margin:5px 0}
+}
+@media(max-width:600px) and (orientation:portrait){
+ .arena.many-players .opponents{flex-wrap:wrap}
+ .arena.many-players .opponent{flex:1 0 28%}
+ .arena.many-players .bot-fan{display:none}
+ .arena.many-players .seat-badge{display:flex}
+ .arena.many-players .table-center{top:180px}
+}
+.arena.many-players .turn-order{display:none}
+@media(orientation:landscape) and (max-height:600px) and (max-width:1100px){
+ .arena.many-players .table-center{top:42px}
+ .arena.many-players .center-cards{margin-bottom:0}
+ .arena.many-players #color-indicator{padding:2px 7px}
+}
+.player-zone .hand-heading{align-items:center;gap:6px;flex-wrap:wrap}
+.player-zone #pass{font-size:11px;padding:6px 10px;min-height:32px;background:#f6df9c;color:#263b35;border-color:#cfb665;margin-left:auto}
+@media(orientation:landscape) and (max-height:600px) and (max-width:1100px){.player-zone #pass{position:absolute;right:6px;top:0;max-width:125px;font-size:10px;margin:0}.player-zone:has(#pass:not([hidden])) .hand-hint{display:none}}
