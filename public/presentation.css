@@ -22,7 +22,7 @@
 #dialog-content .trade-columns input[type=checkbox]{flex-shrink:0;width:20px;height:20px}
 .trade-summary{padding:12px;border-radius:8px;background:#e6ede5;font-size:13px;line-height:1.7}
 .event-card-face{padding:18px;border-radius:14px;border:2px solid #c6a568;background:#fff3d8;color:#344a43;animation:event-reveal .38s ease-out both;transform-origin:center}
-.event-card-face p:first-child{font-family:Georgia,serif;font-size:23px!important;font-weight:bold}
+.event-card-face p:first-child{font-family:"Noto Sans", "Segoe UI", Arial, sans-serif,serif;font-size:23px!important;font-weight:bold}
 @keyframes event-reveal{from{opacity:0;transform:perspective(700px) rotateY(-65deg)}to{opacity:1;transform:perspective(700px) rotateY(0)}}
 .no-motion .event-card-face{animation:none}
 @media(prefers-reduced-motion:reduce){.event-card-face{animation:none}}

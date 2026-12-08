@@ -13,8 +13,8 @@
     var storedPace = Number(localStorage.getItem('banchoi.pace'));
     if([700,1300,2000].indexOf(storedPace)>=0) botPace=storedPace;
   } catch(ignore) {}
-  try { reducedMotion = localStorage.getItem('banchoi.motion') === 'reduce'; } catch (ignore) {}
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) reducedMotion = true;
+  var motionChoice=null;try {motionChoice=localStorage.getItem('banchoi.motion');}catch(ignore){}
+  reducedMotion=motionChoice==='reduce'||motionChoice!=='full'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function el(id) { return document.getElementById(id); }
   function text(node, value) { node.textContent = value; }
   function show(id, visible) { el(id).hidden = !visible; }
@@ -31,18 +31,20 @@
     if(state){syncControls();announceTurn();}
     if(!showRequiredChoice())schedule();
   }
-  function valid(s) { return s && s.version===1 && s.hands && s.hands.length>=2 && s.hands.length<=7 && s.pile && s.pile.length && s.deck && typeof s.turn==='number' && s.turn>=0 && s.turn<s.hands.length; }
+  function valid(s) { return s && (!s.botIds||window.BotRoster&&Array.isArray(s.botIds)&&s.botIds[0]===0&&s.hands&&window.BotRoster.valid('uno',s.botIds.slice(1),s.hands.length-1)) && s.version===1 && s.hands && s.hands.length>=2 && s.hands.length<=7 && s.pile && s.pile.length && s.deck && typeof s.turn==='number' && s.turn>=0 && s.turn<s.hands.length; }
   try { saved = JSON.parse(localStorage.getItem(storageKey)); if(!valid(saved)) saved=null; } catch(e) { saved=null; }
   function persist() { try { localStorage.setItem(storageKey,JSON.stringify(state)); saved=state; text(el('save-status'),'Đã tự lưu ván trên máy.'); } catch(e) { text(el('save-status'),'Máy không cho phép lưu. Ván chỉ giữ khi trang đang mở.'); } }
   function updateStats() {
-    text(el('stats-played'),stats.played);text(el('stats-wins'),stats.wins);
-    text(el('stats-rate'),(stats.played?Math.round(stats.wins/stats.played*100):0)+'%');
-    text(el('stats-streak'),stats.bestStreak);
+    if(window.ProfileUI)window.ProfileUI.refresh();
+    var totals=window.GameStats.snapshot();
+    text(el('stats-played'),totals.played);text(el('stats-wins'),totals.wins);
+    text(el('stats-rate'),(totals.played?Math.round(totals.wins/totals.played*100):0)+'%');
+    text(el('stats-streak'),totals.bestStreak);
   }
   function activate(nextState, deal) {
     clearTimeout(timer);clearTimeout(transitionTimer);clearTimeout(effectTimer);clearTimeout(unoTimer);
     requiredChoiceVisible=false;state=nextState;
-    state.classic=true;
+    state.classic=true;if(window.ProfileUI)window.ProfileUI.apply();
     if(typeof state.drawn!=='number'||state.drawn%1!==0||state.drawn<0||state.drawn>=state.hands[state.turn].length)state.drawn=null;
     paused=false;unoArmed=false;noticedTurn=null;animating=false;selected=null;
     if(!state.id)state.id='game-'+Date.now()+'-'+Math.random().toString(36).slice(2);
@@ -100,6 +102,7 @@
     if (state.hands.length === 3) return p === 1 ? 'west' : 'east';
     return ['south', 'west', 'north', 'east'][p]||'north';
   }
+  function playerName(p){return Uno.name(state,p);}
   function makeSeat(p) {
     var node = document.createElement('div'), badge = document.createElement('div');
     var avatar = document.createElement('span'), info = document.createElement('div');
@@ -107,10 +110,10 @@
     var fan = document.createElement('div'), i, back, angle, total = Math.min(state.hands[p].length, 10);
     node.id = 'seat-' + p;
     node.className = 'opponent seat-' + seatPosition(p) + (state.turn === p && state.winner === null ? ' active' : '');
-    badge.className = 'seat-badge'; avatar.className = 'avatar avatar-' + p; text(avatar, ['B','M','N','K','A','H','L'][p]);
-    text(strong, Uno.names[p]);
+    badge.className = 'seat-badge'; avatar.className = 'avatar avatar-' + p; if(window.BotRoster){var portrait=document.createElement('img');portrait.src=window.BotRoster.forSeat('uno',state,p).avatar;portrait.alt=playerName(p);portrait.className='bot-avatar-image';avatar.appendChild(portrait);}else text(avatar,['B','M','N','K','A','H','L'][p]);
+    text(strong, playerName(p));
     text(count, state.hands[p].length + ' lá' + (state.hands[p].length === 1 ? ' · UNO!' : '') + (state.turn === p && state.winner === null ? ' · Đang chơi' : ''));
-    info.appendChild(strong); info.appendChild(count); badge.appendChild(avatar); badge.appendChild(info); node.appendChild(badge);
+    info.appendChild(strong); info.appendChild(count);if(window.BotRoster){var bot=window.BotRoster.forSeat('uno',state,p),record=window.GameStats.rival('uno',bot.number);if(record.met)badge.title='Đối đầu: Bạn '+record.wins+'–'+record.losses+' bot';}badge.appendChild(avatar); badge.appendChild(info); node.appendChild(badge);
     fan.className = 'bot-fan'; fan.setAttribute('aria-hidden', 'true');
     for (i = 0; i < total; i++) {
       back = document.createElement('span'); back.className = 'mini-back'; text(back, 'bc');
@@ -144,23 +147,23 @@
     renderDecisions();
     el('turn-banner').className = 'sr-only';
     if (state.winner !== null) {
-      text(el('turn-title'), state.winner === 0 ? 'Bạn thắng ván này!' : Uno.names[state.winner] + ' đã thắng.');
+      text(el('turn-title'), state.winner === 0 ? 'Bạn thắng ván này!' : playerName(state.winner) + ' đã thắng.');
       text(el('turn-detail'), 'Ván chơi đã kết thúc.');
     } else if (mine) {
       text(el('turn-title'), state.pendingDrawFour?'Chọn cách xử lý +4':state.openingColor?'Chọn màu mở đầu':animating ? 'Sắp đến lượt bạn…' : 'Đến lượt bạn!');
       text(el('turn-detail'), animating ? 'Chờ lá bài về bàn.' : state.drawn !== null ? 'Đánh lá vừa rút hoặc bấm Bỏ qua.' : 'Bấm lá sáng để đánh. Nếu không có lá phù hợp, bấm bộ Rút bài.');
     } else {
-      text(el('turn-title'), 'Lượt ' + Uno.names[state.turn] + ' · Bạn đang chờ');
+      text(el('turn-title'), 'Lượt ' + playerName(state.turn) + ' · Bạn đang chờ');
       var last = state.lastAction;
       text(el('turn-detail'), last && last.skipped === 0 ? (last.penalty ? 'Bạn nhận +' + last.penalty + ': rút ' + last.penalty + ' lá và mất lượt theo luật.' : 'Bạn bị lá Cấm lượt chặn lượt này.') : 'Bot chỉ chơi trong lượt của mình. Đến lượt bạn, bàn sẽ dừng để chờ bạn.');
-      if (last && last.skipped === 0) text(el('turn-status'), el('turn-detail').textContent + ' Đang chờ ' + Uno.names[state.turn] + '.');
+      if (last && last.skipped === 0) text(el('turn-status'), el('turn-detail').textContent + ' Đang chờ ' + playerName(state.turn) + '.');
     }
   }
   function showRequiredChoice(){
     if(!state||paused||animating||el('table').hidden||!el('modal').hidden||state.winner!==null||state.turn!==0)return false;
     if(state.pendingDrawFour){
       modal('<h2 id="dialog-title">Bạn nhận lá +4</h2><p id="draw-four-explanation"></p><button class="primary" id="accept-four">Nhận 4 lá và bỏ lượt</button><button class="small" id="challenge-four">Thách thức +4</button><button class="small" id="leave-decision">Lưu và về sảnh</button>');
-      text(el('draw-four-explanation'),Uno.names[state.pendingDrawFour.actor]+' vừa đánh +4. Bạn cần chọn một trong hai cách xử lý trước khi chơi tiếp. Thách thức sai phải rút 6 lá.');
+      text(el('draw-four-explanation'),playerName(state.pendingDrawFour.actor)+' vừa đánh +4. Bạn cần chọn một trong hai cách xử lý trước khi chơi tiếp. Thách thức sai phải rút 6 lá.');
       el('accept-four').onclick=function(){requiredChoiceVisible=false;show('modal',false);transition(function(){return Uno.resolveDrawFour(state,0,false);});};
       el('challenge-four').onclick=function(){requiredChoiceVisible=false;show('modal',false);transition(function(){return Uno.resolveDrawFour(state,0,true);});};
       el('accept-four').focus();
@@ -181,14 +184,14 @@
     if(paused||animating||!el('modal').hidden||state.winner!==null)return;
     function action(label,fn){var button=document.createElement('button');button.className='small';button.textContent=label;button.onclick=fn;box.appendChild(button);}
     if(typeof state.unoPending==='number'&&state.unoPending!==0){
-      action('Bắt lỗi '+Uno.names[state.unoPending]+' quên UNO',function(){transition(function(){return Uno.catchUno(state,0);});});
+      action('Bắt lỗi '+playerName(state.unoPending)+' quên UNO',function(){transition(function(){return Uno.catchUno(state,0);});});
     }
     if(state.openingColor&&state.turn===0){
       var label=document.createElement('p');label.textContent='Lá mở đầu là Đổi màu. Bạn chọn màu bắt đầu.';box.appendChild(label);
       Uno.colors.forEach(function(color){action({red:'Đỏ',yellow:'Vàng',green:'Lục',blue:'Lam'}[color],function(){transition(function(){return Uno.chooseOpeningColor(state,color);});});});
     }
     if(state.pendingDrawFour&&state.turn===0){
-      var message=document.createElement('p');message.textContent=Uno.names[state.pendingDrawFour.actor]+' đánh +4. Thách thức sai phải rút 6 lá.';box.appendChild(message);
+      var message=document.createElement('p');message.textContent=playerName(state.pendingDrawFour.actor)+' đánh +4. Thách thức sai phải rút 6 lá.';box.appendChild(message);
       action('Nhận 4 lá',function(){transition(function(){return Uno.resolveDrawFour(state,0,false);});});
       action('Thách thức +4',function(){transition(function(){return Uno.resolveDrawFour(state,0,true);});});
     }
@@ -196,7 +199,7 @@
   function showChallengeResult(){
     var result=state.lastChallenge;
     modal('<h2 id="dialog-title">'+(result.guilty?'Thách thức đúng':'Thách thức sai')+'</h2><p id="challenge-description"></p><div id="challenge-cards" class="discard-history"></div><button class="primary" id="challenge-continue">Tiếp tục</button>');
-    text(el('challenge-description'),Uno.names[result.recipient]+' rút '+result.count+' lá. Màu trước +4 là '+({red:'Đỏ',yellow:'Vàng',green:'Lục',blue:'Lam'}[result.color])+'. Đây là bài của người đánh tại thời điểm đó.');
+    text(el('challenge-description'),playerName(result.recipient)+' rút '+result.count+' lá. Màu trước +4 là '+({red:'Đỏ',yellow:'Vàng',green:'Lục',blue:'Lam'}[result.color])+'. Đây là bài của người đánh tại thời điểm đó.');
     result.cards.forEach(function(card){el('challenge-cards').appendChild(cardNode(card,null));});
     el('challenge-continue').onclick=function(){state.lastChallenge.reviewed=true;persist();close();finish();};
   }
@@ -241,7 +244,7 @@
     el('hand').innerHTML = '';
     for (i = 0; i < state.hands[0].length; i++) el('hand').appendChild(cardNode(state.hands[0][i], i));
     text(el('hand-count'), '· ' + state.hands[0].length + ' lá');
-    text(el('difficulty-badge'), (state.series?'GIẢI '+state.series.target+' ĐIỂM · ':'')+'BOT '+({'super-easy':'SIÊU DỄ',easy:'DỄ',medium:'VỪA',hard:'KHÓ'}[state.difficulty]||'VỪA'));
+    text(el('difficulty-badge'), (state.ranked?'HẠNG '+state.rankAtStart+' · ':state.series?'GIẢI '+state.series.target+' ĐIỂM · ':'')+'BOT '+({'super-easy':'SIÊU DỄ',easy:'DỄ',medium:'VỪA',hard:'KHÓ',expert:'TINH ANH',extreme:'CỰC HẠN',master:'BẬC THẦY'}[state.difficulty]||'VỪA'));
     text(el('direction'), state.direction === 1 ? 'CHIỀU KIM ĐỒNG HỒ ↻' : 'NGƯỢC CHIỀU KIM ĐỒNG HỒ ↺');
     text(el('orbit-n'), state.direction === 1 ? '→' : '←');
     text(el('orbit-e'), state.direction === 1 ? '↓' : '↑');
@@ -250,10 +253,10 @@
     var order = ['Bạn'], names = Uno.names, seat;
     for (i = 1; i < state.hands.length; i++) {
       seat = (state.direction * i + state.hands.length) % state.hands.length;
-      order.push(names[seat]);
+      order.push(playerName(seat));
     }
     text(el('turn-order'), order.join(' → ') + ' → Bạn');
-    text(el('turn-status'), state.winner !== null ? (state.winner === 0 ? 'Bạn đã thắng!' : Uno.names[state.winner] + ' thắng ván này.') : state.turn === 0 ? (state.drawn !== null ? 'Đánh lá vừa rút hoặc chọn bỏ qua.' : 'Đến lượt bạn. Chọn một lá bài hoặc rút bài.') : Uno.names[state.turn] + ' đang suy nghĩ…');
+    text(el('turn-status'), state.winner !== null ? (state.winner === 0 ? 'Bạn đã thắng!' : playerName(state.winner) + ' thắng ván này.') : state.turn === 0 ? (state.drawn !== null ? 'Đánh lá vừa rút hoặc chọn bỏ qua.' : 'Đến lượt bạn. Chọn một lá bài hoặc rút bài.') : playerName(state.turn) + ' đang suy nghĩ…');
     text(el('color-indicator'), 'MÀU HIỆN TẠI · ' + colors[state.color].toUpperCase());
     text(el('deck-count'), state.deck.length + ' lá để rút'); text(el('pile-count'), state.pile.length + ' lá đã đánh');
     text(el('player-state'), state.winner === 0 ? 'Thắng ván!' : state.turn === 0 && state.winner === null ? 'Đến lượt bạn' : state.hands[0].length + ' lá bài');
@@ -264,10 +267,17 @@
     for (i = state.log.length - 1; i >= 0; i--) { node = document.createElement('li'); text(node, state.log[i]); el('logs').appendChild(node); }
     text(el('discard-total'), '· ' + state.pile.length + ' lá'); el('discard-history').innerHTML = '';
     for (i = 0; i < state.pile.length; i++) el('discard-history').appendChild(cardNode(state.pile[i], null));
-    syncControls(); announceTurn(); persist();
+    syncControls();announceTurn();renderBotQuote();persist();
   }
   // Capture screen positions before updating the DOM. Only public played cards
   // are shown face up; every draw animation uses a card back.
+  function renderBotQuote(){
+    var box=el('bot-quote');if(!window.BotRoster){box.hidden=true;return;}
+    var actor=state.winner!==null?state.winner:state.turn;box.hidden=actor===0;
+    if(actor===0){box.textContent='';return;}
+    var event=state.winner!==null?'win':state.hands[actor].length===1?'uno':state.moves?'play':'opening';
+    box.textContent=playerName(actor)+' — “'+window.BotRoster.line('uno',window.BotRoster.forSeat('uno',state,actor).number,event)+'”';
+  }
   function fly(card, from, to, back, delay) {
     var node = back ? document.createElement('div') : cardNode(card, null);
     if (back) { node.className = 'card flight-back'; text(node, 'bc'); }
@@ -347,7 +357,7 @@
     }
     if (played) {
       tone('play');
-      text(el('action-toast'), (actor === 0 ? 'Bạn' : Uno.names[actor]) + ' · ' + Uno.label(afterTop));
+      text(el('action-toast'), (actor === 0 ? 'Bạn' : playerName(actor)) + ' · ' + Uno.label(afterTop));
       specialEffect(afterTop, actor, before);
       el('action-toast').className = 'action-toast visible';
       clearTimeout(effectTimer); effectTimer = setTimeout(function () { el('action-toast').className = 'action-toast'; }, 1600);
@@ -385,7 +395,7 @@
     if(!reducedMotion && card.v==='reverse')el('arena').className+=' direction-change';
     if(!reducedMotion && card.c==='wild')el('arena').className+=' wild-shift';
     if(actor!==0&&before[actor]===2&&state.hands[actor].length===1) {
-      text(el('action-toast'),Uno.names[actor]+' hô UNO!');
+      text(el('action-toast'),playerName(actor)+' hô UNO!');
       playerNode(actor).className+=' bot-uno';tone('uno');
     }
   }
@@ -393,6 +403,7 @@
     if(!state.id)state.id='game-'+Date.now()+'-'+Math.random().toString(36).slice(2);
     var score=0,p,i;
     for(p=0;p<state.hands.length;p++)if(p!==state.winner)for(i=0;i<state.hands[p].length;i++)score+=Uno.points(state.hands[p][i]);
+    var receipt=window.GameStats.settle('uno',state);if(receipt)state.rewardReceipt=receipt;
     if(!stats.recorded[state.id]) {
       stats.recorded[state.id]=true;stats.played++;
       if(state.winner===0){stats.wins++;stats.streak++;stats.points+=score;stats.bestStreak=Math.max(stats.bestStreak,stats.streak);}else stats.streak=0;
@@ -405,14 +416,14 @@
       state.series.lastId=state.id;
       persist();
     }
-    persist();return score;
+    updateStats();persist();return score;
   }
   function finish() {
     if(state.winner===null)return;
     var score=recordResult(),winner=state.winner===0;
     if(winner)tone('win');
-    modal('<div class="result-art '+(winner?'result-win':'')+'" aria-hidden="true">'+(winner?'✦':'◇')+'</div><span class="eyebrow">KẾT THÚC VÁN</span><h2 id="dialog-title">'+(winner?'Bạn thắng rồi!':'Một ván hay!')+'</h2><p>'+(winner?'Bạn đã đánh hết bài trước các bot.':Uno.names[state.winner]+' đã hết bài. Một ván nữa để gỡ lại nhé?')+'</p><div class="result-grid"><div><strong>'+score+'</strong><span>Điểm của người thắng</span></div><div><strong>'+state.moves+'</strong><span>Hành động trong ván</span></div></div><p class="result-note">Điểm: lá số theo giá trị · lá đặc biệt 20 · lá đổi màu 50.</p><button class="primary" id="rematch">Chơi lại cùng thiết lập</button><button class="small" id="again">Đổi thiết lập</button><button class="small" id="result-home">Về sảnh</button>');
-    if(window.GamePresentation)window.GamePresentation.result(el('dialog-body'),winner);
+    modal('<div class="result-art '+(winner?'result-win':'')+'" aria-hidden="true">'+(winner?'✦':'◇')+'</div><span class="eyebrow">KẾT THÚC VÁN</span><h2 id="dialog-title">'+(winner?'Bạn thắng rồi!':'Một ván hay!')+'</h2><p>'+(winner?'Bạn đã đánh hết bài trước các bot.':playerName(state.winner)+' đã hết bài. Một ván nữa để gỡ lại nhé?')+'</p><div class="result-grid"><div><strong>'+score+'</strong><span>Điểm của người thắng</span></div><div><strong>'+state.moves+'</strong><span>Hành động trong ván</span></div></div><p class="result-note">Điểm: lá số theo giá trị · lá đặc biệt 20 · lá đổi màu 50.</p><button class="primary" id="rematch">Chơi lại cùng thiết lập</button><button class="small" id="again">Đổi thiết lập</button><button class="small" id="result-home">Về sảnh</button>');
+    if(window.GamePresentation)window.GamePresentation.result(el('dialog-body'),winner);if(window.ProfileUI)window.ProfileUI.receipt(el('dialog-body'),state.rewardReceipt);
     if(state.series){
       var series=state.series,leader=0;
       for(var player=1;player<series.scores.length;player++)if(series.scores[player]>series.scores[leader])leader=player;
@@ -420,17 +431,17 @@
       var summary=document.createElement('section');summary.className='series-score';
       var heading=document.createElement('h3');heading.textContent=(complete?'Kết thúc giải':'Giải đấu')+' · Mục tiêu '+series.target+' điểm';summary.appendChild(heading);
       for(var index=0;index<series.scores.length;index++){
-        var row=document.createElement('p');row.textContent=(index===0?'Bạn':Uno.names[index])+' · '+series.scores[index]+' điểm';summary.appendChild(row);
+        var row=document.createElement('p');row.textContent=(index===0?'Bạn':playerName(index))+' · '+series.scores[index]+' điểm';summary.appendChild(row);
       }
-      if(complete){var champion=document.createElement('strong');champion.textContent=(leader===0?'Bạn':Uno.names[leader])+' thắng giải sau '+series.rounds+' ván';summary.appendChild(champion);}
+      if(complete){var champion=document.createElement('strong');champion.textContent=(leader===0?'Bạn':playerName(leader))+' thắng giải sau '+series.rounds+' ván';summary.appendChild(champion);}
       el('dialog-body').insertBefore(summary,el('rematch'));
       el('rematch').textContent=complete?'Bắt đầu giải mới':'Ván tiếp theo';
       el('rematch').onclick=function(){
-        var next=Uno.create(state.hands.length-1,state.difficulty);
+        var next=createUnoMatch(false,state.hands.length-1,state.difficulty,series.target,state.botIds?state.botIds.slice(1):null);
         next.series=complete?newSeries(next.hands.length,series.target):JSON.parse(JSON.stringify(series));
         activate(next,true);
       };
-    }else el('rematch').onclick=function(){activate(Uno.create(state.hands.length-1,state.difficulty), true);};
+    }else el('rematch').onclick=function(){launchUnoMatch(!!state.ranked,state.hands.length-1,state.difficulty,0);};
     el('again').onclick=setup;el('result-home').onclick=leave;
   }
   function pauseGame() {
@@ -456,10 +467,37 @@
     var scores=[];for(var i=0;i<players;i++)scores.push(0);
     return {target:target,scores:scores,rounds:0,lastId:null};
   }
+  function saveUnoSetup(){
+    var settings={};['bots','difficulty','series-mode','match-mode'].forEach(function(id){settings[id]=el(id).value;});
+    try{localStorage.setItem('banchoi.uno.setup.v1',JSON.stringify(settings));}catch(ignore){}
+  }
+  function restoreUnoSetup(){
+    var settings={};try{settings=JSON.parse(localStorage.getItem('banchoi.uno.setup.v1'))||{};}catch(ignore){}
+    var choices={bots:['1','2','3','4','5','6'],difficulty:['super-easy','easy','medium','hard','expert','extreme','master'],'series-mode':['0','500','1000'],'match-mode':['casual','ranked']};
+    var defaults={bots:'2',difficulty:'medium','series-mode':'0','match-mode':'casual'};
+    Object.keys(choices).forEach(function(id){el(id).value=choices[id].indexOf(settings[id])>=0?settings[id]:defaults[id];});
+  }
+  function launchUnoMatch(ranked,bots,level,target){
+    function enter(lineup){activate(createUnoMatch(ranked,bots,level,target,lineup),true);}
+    if(ranked&&window.RankedMatchmaking)window.RankedMatchmaking.start('uno',enter);else enter();
+  }
+  function createUnoMatch(ranked,bots,level,target,lineup){
+    var count=ranked?2:bots;if(!lineup&&window.BotRoster)lineup=window.BotRoster.pick('uno',count);var r=window.GameStats.nextRank('uno'),next=Uno.create(count,ranked?r.level:level,lineup);
+    if(!ranked&&target)next.series=newSeries(next.hands.length,target);
+    window.GameStats.begin('uno',next,ranked);return next;
+  }
+  function syncRankedSetup(){
+    var ranked=el('match-mode').value==='ranked',r=window.GameStats.nextRank('uno');
+    el('uno-custom-settings').hidden=ranked;['bots','difficulty','series-mode'].forEach(function(id){el(id).disabled=ranked;});
+    el('ranked-help').textContent=ranked?'Đấu hạng: 2 bot, một ván cổ điển. Rank '+r.name+' · bot '+r.levelLabel+'. Mở ván mới khi bỏ dở ván hạng sẽ bị trừ điểm.':'Đấu thường nhận Xu và thành tích, không thay đổi điểm rank.';
+  }
+  window.openRankedUno=function(){setup();el('match-mode').value='ranked';syncRankedSetup();};
   function setup() {
     clearTimeout(timer);
-    modal('<span class="eyebrow">CHỌN ĐỐI THỦ CỦA BẠN</span><h2 id="dialog-title">Một ván Uno nhé?</h2><label for="bots">Số bot</label><select id="bots"><option value="1">1 bot · Đấu tay đôi</option><option value="2" selected>2 bot · Bàn ba người</option><option value="3">3 bot</option><option value="4">4 bot</option><option value="5">5 bot</option><option value="6">6 bot · 7 người</option></select><label for="difficulty">Độ khó</label><select id="difficulty"><option value="super-easy">Siêu dễ</option><option value="easy">Dễ</option><option value="medium" selected>Vừa</option><option value="hard">Khó</option></select><label for="series-mode">Thi đấu</label><select id="series-mode"><option value="0">Một ván</option><option value="500">Giải đấu 500 điểm</option><option value="1000">Giải đấu 1000 điểm</option></select><button class="primary" id="start">Bắt đầu ván mới ↗</button>'+(saved&&(saved.winner===null||saved.series)?'<button class="small" id="resume">Tiếp tục ván đã lưu</button>':'')+'<button class="small" id="restore-cloud">Khôi phục bản cloud trên thiết bị này</button>');
-    el('start').onclick=function(){unlockAudio();var next=Uno.create(parseInt(el('bots').value,10),el('difficulty').value);var target=Number(el('series-mode').value);if(target)next.series=newSeries(next.hands.length,target);activate(next,true);};
+    modal('<span class="eyebrow">CHỌN ĐỐI THỦ CỦA BẠN</span><h2 id="dialog-title">Một ván Uno nhé?</h2><label for="match-mode">Loại trận</label><select id="match-mode"><option value="casual">Đấu thường · Tùy chỉnh</option><option value="ranked">Đấu hạng · Bot theo rank Uno</option></select><p id="ranked-help" class="mode-help"></p><div id="uno-custom-settings"><label for="bots">Số bot</label><select id="bots"><option value="1">1 bot · Đấu tay đôi</option><option value="2" selected>2 bot · Bàn ba người</option><option value="3">3 bot</option><option value="4">4 bot</option><option value="5">5 bot</option><option value="6">6 bot · 7 người</option></select><label for="difficulty">Độ khó</label><select id="difficulty"><option value="super-easy">Siêu dễ</option><option value="easy">Dễ</option><option value="medium" selected>Vừa</option><option value="hard">Khó</option><option value="expert">Tinh anh</option><option value="extreme">Cực hạn</option><option value="master">Bậc thầy</option></select><label for="series-mode">Thi đấu</label><select id="series-mode"><option value="0">Một ván</option><option value="500">Giải đấu 500 điểm</option><option value="1000">Giải đấu 1000 điểm</option></select></div><button class="primary" id="start">Bắt đầu ván mới ↗</button>'+(saved&&(saved.winner===null||saved.series)?'<button class="small" id="resume">Tiếp tục ván đã lưu</button>':'')+'<button class="small" id="restore-cloud">Khôi phục bản cloud trên thiết bị này</button>');
+    restoreUnoSetup();
+    ['bots','difficulty','series-mode'].forEach(function(id){el(id).onchange=saveUnoSetup;});el('match-mode').onchange=function(){saveUnoSetup();syncRankedSetup();};syncRankedSetup();
+    el('start').onclick=function(){saveUnoSetup();unlockAudio();var ranked=el('match-mode').value==='ranked';launchUnoMatch(ranked,parseInt(el('bots').value,10),el('difficulty').value,Number(el('series-mode').value));};
     if(el('resume'))el('resume').onclick=function(){unlockAudio();activate(saved);};
     el('restore-cloud').onclick=restoreCloud;
   }
@@ -476,7 +514,8 @@
   el('new-game').onclick=function(){if(!state||state.winner!==null){setup();return;}modal('<h2 id="dialog-title">Mở một ván mới?</h2><p>Ván hiện tại sẽ kết thúc khi bạn bắt đầu ván mới. Ván bỏ dở không tính vào thống kê.</p><button id="confirm-new" class="primary">Chọn thiết lập ván mới</button><button id="cancel-new" class="small">Quay lại ván này</button>');el('confirm-new').onclick=setup;el('cancel-new').onclick=close;};
   el('sort').onclick=function(){if(animating||paused||state.drawn!==null||!el('modal').hidden)return;var rank=['red','yellow','green','blue','wild'];state.hands[0].sort(function(a,b){return rank.indexOf(a.c)-rank.indexOf(b.c)||Uno.points(a)-Uno.points(b)||(a.v<b.v?-1:a.v>b.v?1:0);});selected=null;render();};
   el('hint').onclick=function(){if(state.turn!==0||animating||paused||!el('modal').hidden)return;var move=Uno.hint(state);if(!move){text(el('turn-status'),'Chưa có lá hợp lệ. Bấm bộ Rút bài để rút một lá.');return;}var card=el('hand').children[move.index];card.className+=' hinted';el('hand').scrollLeft=Math.max(0,card.offsetLeft-el('hand').offsetLeft-el('hand').clientWidth/2+40);text(el('turn-status'),'Gợi ý: '+Uno.label(state.hands[0][move.index])+(Uno.canCallUno(state,0)?' · Nhớ hô UNO trước khi đánh.':'.'));};
-  document.onvisibilitychange=function(){if(document.hidden)pauseGame();};
+  document.onvisibilitychange=function(){if(document.hidden)pauseGame();else updateStats();};
+  if(window.addEventListener)window.addEventListener('storage',updateStats);
   el('uno-call').onclick = function () {
     if(animating||paused||!state||!el('modal').hidden)return;
     if(state.unoPending===0){Uno.callUno(state,0);persist();unoEffect('UNO!');syncControls();return;}

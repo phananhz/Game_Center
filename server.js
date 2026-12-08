@@ -11,7 +11,7 @@ http.createServer(async(req,res)=>{
   let decoded;try{decoded=decodeURIComponent(url.pathname);}catch{return res.status(400).end();}
   const file=path.resolve(publicDir,'.'+(decoded==='/'?'/index.html':decoded));
   if(!file.startsWith(publicDir+path.sep))return res.status(403).end();
-  fs.readFile(file,(err,data)=>{if(err)return res.status(404).end('Not found');res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml; charset=utf-8'})[path.extname(file)]||'application/octet-stream');res.end(data);});
+  fs.readFile(file,(err,data)=>{if(err)return res.status(404).end('Not found');res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml; charset=utf-8','.woff2':'font/woff2'})[path.extname(file)]||'application/octet-stream');res.end(data);});
 }).listen(PORT,'0.0.0.0',()=>console.log('Ban Choi: http://localhost:'+PORT));
 
 

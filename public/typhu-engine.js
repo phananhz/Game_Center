@@ -1,4 +1,5 @@
 (function(root){'use strict';
+var roster=typeof module!=='undefined'&&module.exports?require('./bots'):root.BotRoster;
 var names=['Xuất phát','Hà Giang','Vận may','Cao Bằng','Thuế','Ga Bắc','Lào Cai','Cơ hội','Điện Biên','Sơn La','Nhà tù','Hạ Long','Điện lực','Hải Phòng','Ninh Bình','Ga Đông','Thanh Hóa','Vận may','Nghệ An','Hà Tĩnh','Đỗ xe','Huế','Cơ hội','Đà Nẵng','Hội An','Ga Trung','Quy Nhơn','Nha Trang','Cấp nước','Đà Lạt','Vào tù','Phan Thiết','Vũng Tàu','Vận may','Cần Thơ','Ga Nam','Cơ hội','Phú Quốc','Thuế cao cấp','Sài Gòn'];
 var groups=[[1,3],[6,8,9],[11,13,14],[16,18,19],[21,23,24],[26,27,29],[31,32,34],[37,39]];
 var regions=[
@@ -111,8 +112,9 @@ function goReward(s){var stage=showdownStage(s);return Math.floor((typeof s.goCa
 function eventAmount(s,amount){var map=mapConfig(s.mapId);return Math.round(amount*(amount<0?map.penalty*(pressureStage(s)===2?3:pressureStage(s)===3?2:1):map.reward));}
 function taxAmount(s,tile,player){var stage=pressureStage(s),base=Math.round((tile.id===4?200:100)*mapConfig(s.mapId).penalty);if(!stage)return base;var rate=stage===2?(tile.id===4?.12:.18):(tile.id===4?.08:.12);return Math.max(base,Math.ceil(s.players[typeof player==='number'?player:s.turn].cash*rate));}
 function board(map){var region=maps.indexOf(map)-1,locations=region<0?null:regions[region].split('|'),landIndex=0;return names.map(function(n,i){var g=-1;groups.forEach(function(a,j){if(a.indexOf(i)>=0)g=j;});var type=g>=0?'land':[5,15,25,35].indexOf(i)>=0?'rail':[12,28].indexOf(i)>=0?'utility':[2,17,33].indexOf(i)>=0?'chest':[7,22,36].indexOf(i)>=0?'chance':i===4||i===38?'tax':i===30?'jail-go':i===10?'jail':i===0?'go':'rest';return {id:i,name:locations&&type==='land'?locations[landIndex++]:n,type:type,group:g,price:Math.round((type==='land'?60+g*40+(i%3)*10:type==='rail'?200:150)*map.price/5)*5,owner:null,level:0};});}
+function botNumber(s,player){var bot=roster.forSeat('typhu',s,player);return bot?bot.number:0;}
 var playerNames=['Bạn','Minh Anh','Hoàng Nam','Thu Hà','Gia Huy','Ngọc Linh','Tuấn Kiệt'];
-function create(bots,level,mapId){var map=mapConfig(mapId);bots=Math.max(1,Math.min(6,Math.floor(Number(bots)||1)));return {version:1,rng:(Math.floor(Math.random()*4294967295)||1),mapId:map.id,board:board(map),players:Array.apply(null,Array(bots+1)).map(function(_,i){return {name:playerNames[i],cash:map.cash,pos:0,jail:0,free:0,out:false};}),turn:0,phase:'roll',double:0,dice:[1,1],log:['Bắt đầu ván.'],winner:null,difficulty:level||'medium',houses:32,hotels:12,events:0,round:1,turnSerial:1,tradeTurn:0,activeMs:0,mode:'standard',roundLimit:20,timeLimit:1800000};}
+function create(bots,level,mapId,lineup){var map=mapConfig(mapId);bots=Math.max(1,Math.min(6,Math.floor(Number(bots)||1)));var state={version:1,rng:(Math.floor(Math.random()*4294967295)||1),mapId:map.id,board:board(map),players:Array.apply(null,Array(bots+1)).map(function(_,i){return {name:playerNames[i],cash:map.cash,pos:0,jail:0,free:0,out:false};}),turn:0,phase:'roll',double:0,dice:[1,1],log:['Bắt đầu ván.'],winner:null,difficulty:level||'medium',houses:32,hotels:12,events:0,round:1,turnSerial:1,tradeTurn:0,activeMs:0,mode:'standard',roundLimit:20,timeLimit:1800000};if(lineup&&lineup.length===bots)roster.assign('typhu',state,lineup);return state;}
 function random(s){var x=s.rng|0;x^=x<<13;x^=x>>>17;x^=x<<5;s.rng=x>>>0;return s.rng/4294967296;}
 function shuffled(s,a){for(var i=a.length-1;i>0;i--){var j=Math.floor(random(s)*(i+1)),v=a[i];a[i]=a[j];a[j]=v;}return a;}
 function log(s,t){s.log.unshift(t);s.log=s.log.slice(0,60);}
@@ -317,7 +319,7 @@ function completesAfterTrade(s,group,player,incoming,outgoing){
 }
 function sellerPremium(s,offer,difficulty){
  var considered=[],premium=0;
- var weight=difficulty==='extreme'?1.5:difficulty==='hard'?1:difficulty==='medium'?.7:difficulty==='easy'?.35:.15;
+ var weight=difficulty==='master'?1.7:difficulty==='extreme'?1.5:difficulty==='expert'?1.2:difficulty==='hard'?1:difficulty==='medium'?.7:difficulty==='easy'?.35:.15;
  offer.want.forEach(function(id){
   var tile=s.board[id],group=tile.group;
   if(group<0||considered.indexOf(group)>=0)return;
@@ -332,12 +334,13 @@ function minimumTradePayment(s,o){
  var receive=offerValue(s,o.give,o.to)+o.cashGive+(o.cardGive||0)*50;
  var pay=offerValue(s,o.want,o.to)+o.cashWant+(o.cardWant||0)*50;
  var reserve=100;
- if(difficulty==='hard'||difficulty==='extreme'){
+ if(['hard','expert','extreme','master'].indexOf(difficulty)>=0){
   var analysis=analyzeBoard(s,o.to);reserve=analysis.reserve;
   receive=o.give.reduce(function(total,id){return total+strategicValue(s,s.board[id],o.to,analysis);},0)+o.cashGive+(o.cardGive||0)*50;
   pay=o.want.reduce(function(total,id){return total+strategicValue(s,s.board[id],o.to,analysis);},0)+o.cashWant+(o.cardWant||0)*50;
  }
- var factor=difficulty==='extreme'?1.2:difficulty==='hard'?1.08:difficulty==='super-easy'?.75:difficulty==='easy'?.9:1;
+ var factor=difficulty==='master'?1.28:difficulty==='extreme'?1.2:difficulty==='expert'?1.12:difficulty==='hard'?1.08:difficulty==='super-easy'?.75:difficulty==='easy'?.9:1;
+ var seller=roster.forSeat('typhu',s,o.to);factor*=seller?seller.trade:1;
  return Math.max(0,Math.ceil(pay*factor+sellerPremium(s,o,difficulty)-(receive-o.cashGive)),reserve-s.players[o.to].cash+o.cashWant);
 }
 // Evaluate the portfolio after both sides of the exchange, not just its cash price.
@@ -360,7 +363,7 @@ function botTradeReason(s,o){
  if(buyer.groupsGained||seller.groupsLost){
   if(!seller.groupsGained&&!(seller.strategicAsset&&seller.groupsLost===0))return 'Bot giữ đất chiến lược: hãy đổi tài sản giúp bot đủ nhóm màu, gom ga hoặc đủ cặp dịch vụ; chỉ tăng tiền chưa đủ.';
   var difficulty=s.players[o.to].difficulty||s.difficulty;
-  var weight=difficulty==='extreme'?1.5:difficulty==='hard'?1:difficulty==='medium'?.75:difficulty==='easy'?.5:.3;
+  var weight=difficulty==='master'?1.7:difficulty==='extreme'?1.5:difficulty==='expert'?1.2:difficulty==='hard'?1:difficulty==='medium'?.75:difficulty==='easy'?.5:.3;
   if(seller.groupsGained<seller.groupsLost||buyer.gain>0&&seller.gain<buyer.gain*weight)return 'Lợi thế sau trao đổi nghiêng quá nhiều về bên mua. Bot cần tài sản chiến lược tốt hơn.';
  }
  return '';
@@ -393,7 +396,7 @@ function saleChance(s,o){
  var original=o.give.reduce(function(total,id){return total+s.board[id].price;},0);
  var ratio=o.cashWant/original;
  var probability=1.16-.7*ratio;
- if(['hard','extreme'].indexOf(s.players[o.to].difficulty||s.difficulty)>=0){
+ if(['hard','expert','extreme','master'].indexOf(s.players[o.to].difficulty||s.difficulty)>=0){
   var analysis=analyzeBoard(s,o.to);
   var value=o.give.reduce(function(total,id){return total+strategicValue(s,s.board[id],o.to,analysis);},0);
   probability+=(value/original-1)*.08;
@@ -475,7 +478,7 @@ function landingForecast(s,player,horizon){
  return result;
 }
 function analyzeBoard(s,player){
- var extreme=(s.players[player].difficulty||s.difficulty)==='extreme',horizon=extreme?3:2;
+ var level=s.players[player].difficulty||s.difficulty,extreme=['expert','extreme','master'].indexOf(level)>=0,horizon=level==='master'?4:extreme?3:2;
  var incoming=[],self=landingForecast(s,player,horizon),expectedLoss=0,nearbyLoss=0,unowned=0;
  for(var id=0;id<40;id++)incoming[id]=0;
  s.players.forEach(function(other,index){
@@ -522,7 +525,8 @@ function extremeBuildPlan(s,player,analysis){
  var initialCash=s.players[player].cash,baseIncome=0,best=null,beam=[{state:s,first:null,score:0}],seen={};
  function income(state){return owned(state,player).reduce(function(sum,t){return sum+(analysis.incoming[t.id]+.025)*rent(state,t);},0);}
  baseIncome=income(s);
- for(var depth=0;depth<4;depth++){
+ var level=s.players[player].difficulty||s.difficulty,maxDepth=(level==='master'?5:level==='expert'?2:4)+Math.floor((s.aiStrength||0)/2),width=level==='master'?8:6;
+ for(var depth=0;depth<maxDepth;depth++){
   var candidates=[];
   beam.forEach(function(node){
    owned(node.state,player).forEach(function(tile){
@@ -531,7 +535,7 @@ function extremeBuildPlan(s,player,analysis){
     if(!build(copy,tile.id,false))return;
     var first=node.first===null?tile.id:node.first,spent=initialCash-copy.players[player].cash;
     // A scarce-building auction is an action, not an assumed win.
-    var score=copy.phase==='auction'?.01:(income(copy)-baseIncome)*5-spent*.35;
+    var score=copy.phase==='auction'?.01:(income(copy)-baseIncome)*5*roster.buildWeight(botNumber(s,player))-spent*.35;
     var signature=copy.board.map(function(t){return t.level;}).join(',')+':'+copy.phase;
     if(seen[signature])return;seen[signature]=true;
     var item={state:copy,first:first,score:score};
@@ -539,7 +543,7 @@ function extremeBuildPlan(s,player,analysis){
     if(copy.phase!=='auction')candidates.push(item);
    });
   });
-  candidates.sort(function(a,b){return b.score-a.score;});beam=candidates.slice(0,6);if(!beam.length)break;
+  candidates.sort(function(a,b){return b.score-a.score;});beam=candidates.slice(0,width);if(!beam.length)break;
  }
  return best&&best.score>0?{id:best.first,score:best.score}:null;
 }
@@ -564,7 +568,7 @@ function strategicBuild(s,player,analysis){
   cost=purchaseBuildCost(s,tile);
   if(s.players[player].cash-cost<analysis.reserve)return;
   var base=Math.ceil(tile.price/10),levels=[2,5,15,40,60,90];
-  score=marketRentFactor(s,tile)*base*(levels[tile.level+1]*mapRentFactor(s,tile,tile.level+1)-levels[tile.level]*mapRentFactor(s,tile,tile.level))*rentFactor(s)*(analysis.incoming[tile.id]+.025)/cost;
+  score=roster.buildWeight(botNumber(s,player),tile)*marketRentFactor(s,tile)*base*(levels[tile.level+1]*mapRentFactor(s,tile,tile.level+1)-levels[tile.level]*mapRentFactor(s,tile,tile.level))*rentFactor(s)*(analysis.incoming[tile.id]+.025)/cost;
   if(score>best){best=score;choice=tile;}
  });
  return choice&&build(s,choice.id,false);
@@ -693,10 +697,10 @@ function bot(s){
  var actor=s.phase==='auction'?s.auction.actor:s.phase==='debt'?s.debt.player:s.turn;
  if(actor===0||s.winner!==null||s.players[actor].out)return false;
  var player=s.players[actor],difficulty=player.difficulty||s.difficulty;
- var analysis=analyzeBoard(s,actor),style=(actor-1)%3,personalReserve=style===0?0:style===1?180:70;
- var extreme=difficulty==='extreme',strategic=extreme||difficulty==='hard'||difficulty==='medium',reserve=strategic?analysis.reserve:({easy:500,'super-easy':800}[difficulty]||350);
+ var analysis=analyzeBoard(s,actor),personalReserve=roster.forSeat('typhu',s,actor).reserve;
+ var extreme=['expert','extreme','master'].indexOf(difficulty)>=0,strategic=extreme||difficulty==='hard'||difficulty==='medium',reserve=strategic?analysis.reserve:({easy:650,'super-easy':800}[difficulty]||350);
  if(difficulty==='medium')reserve=Math.max(250,reserve*.7);
- reserve+=personalReserve;
+ reserve+=personalReserve*(difficulty==='easy'?.35:1);analysis.reserve=reserve;
  if(s.phase==='roll'){
   if(player.jail&&(extreme||difficulty==='hard')&&(player.free||analysis.unowned>8&&player.cash-50>reserve)&&analysis.expectedLoss<150)return release(s);
   return roll(s);
@@ -708,18 +712,22 @@ function bot(s){
  if(s.phase==='auction'){
   var tile=s.board[s.auction.kind==='building'?s.auction.targets[actor]:s.auction.tile];
   if(!tile)return advanceBotBid(s,null);
-  var value=s.auction.kind==='building'?purchaseBuildCost(s,tile):extreme?extremeValue(s,tile,actor,analysis):strategic?strategicValue(s,tile,actor,analysis):tile.price*.8;
+  var value=s.auction.kind==='building'?purchaseBuildCost(s,tile):extreme?extremeValue(s,tile,actor,analysis):strategic?strategicValue(s,tile,actor,analysis):tile.price*(difficulty==='easy'?.65:.8);
   if(difficulty==='medium')value=Math.min(value,tile.price*1.25);
-  var limit=Math.min(player.cash-reserve,value);
+  var limit=Math.min(player.cash-reserve,value*(s.auction.kind==='building'?1:roster.propertyFactor(tile,roster.forSeat('typhu',s,actor).number)));
   return advanceBotBid(s,s.auction.bid+10<=limit?s.auction.bid+10:null);
  }
  if(s.phase==='debt')return liquidateForDebt(s,actor,analysis);
  if(s.phase==='end'){
-  if(strategic?strategicTrade(s,actor,analysis):botTrade(s,actor))return true;
+  // Novices do not proactively assemble monopolies through trades.
+  if(strategic?strategicTrade(s,actor,analysis):difficulty!=='easy'&&difficulty!=='super-easy'&&botTrade(s,actor))return true;
   if(extreme){var plan=extremeBuildPlan(s,actor,analysis);if(plan&&build(s,plan.id,false))return true;}
   if(difficulty==='hard'&&strategicBuild(s,actor,analysis))return true;
   if(!extreme&&difficulty!=='hard'&&difficulty!=='super-easy'&&player.cash>Math.max(reserve,600)){
-   var assets=owned(s,actor);for(var index=0;index<assets.length;index++)if(build(s,assets[index].id,false))return true;
+   var assets=owned(s,actor);for(var index=0;index<assets.length;index++){
+    if(difficulty==='easy'&&(player.easyBuildTurn===s.turnSerial||player.cash-purchaseBuildCost(s,assets[index])<reserve))continue;
+    if(build(s,assets[index].id,false)){if(difficulty==='easy')player.easyBuildTurn=s.turnSerial;return true;}
+   }
   }
   return end(s);
  }

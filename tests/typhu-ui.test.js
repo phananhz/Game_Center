@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),G=require('../public/typhu-engine');
-function controller(initial){
- const nodes={},store={'banchoi.typhu.v1':JSON.stringify(initial)},timers=new Map();let now=0,serial=0;
+function controller(initial,extraStore={}){
+ const nodes={},store={...extraStore,'banchoi.typhu.v1':JSON.stringify(initial)},timers=new Map();let now=0,serial=0;
  function node(tag='div'){const n={tagName:tag.toUpperCase(),children:[],className:'',style:{},hidden:false,value:'',checked:false,clientWidth:800,clientHeight:500,
   appendChild(child){this.children.push(child);child.parentNode=this;if(this.tagName==='SELECT'&&!this.value)this.value=child.value;return child;},
   removeChild(child){this.children.splice(this.children.indexOf(child),1);child.parentNode=null;},
@@ -10,13 +10,13 @@ function controller(initial){
  Object.defineProperty(n,'innerHTML',{set(){this.children=[];},get(){return '';}});return n;}
  function get(id){return nodes[id]||(nodes[id]=node());}
  const document={getElementById:get,createElement:node,body:node(),hidden:false};get('game').hidden=true;get('dialog').hidden=true;
- vm.runInNewContext(fs.readFileSync(require.resolve('../public/typhu-app.js'),'utf8'),{
-  TyPhu:G,document,window:{TyPhuArt:{avatars:['','','',''],landmarks:{}},confirm(){return true;},matchMedia(){return {matches:false};}},
+ vm.runInNewContext(fs.readFileSync(require.resolve('../public/stats.js'),'utf8')+'\n'+fs.readFileSync(require.resolve('../public/typhu-app.js'),'utf8'),{
+  TyPhu:G,document,window:{BotRoster:require('../public/bots'),TyPhu:G,TyPhuArt:{avatars:['','','',''],landmarks:{}},confirm(){return true;},matchMedia(){return {matches:false};}},
   localStorage:{getItem(key){return store[key]||null;},setItem(key,value){store[key]=value;}},
   setTimeout(fn,delay){timers.set(++serial,{fn,at:now+delay});return serial;},clearTimeout(id){timers.delete(id);},setInterval(){return ++serial;}
  });
  get('resume').onclick();
- return {get,save(){return JSON.parse(store['banchoi.typhu.v1']);},advance(ms){const end=now+ms;let guard=0;while(true){const pending=[...timers.entries()].filter(([,t])=>t.at<=end).sort((a,b)=>a[1].at-b[1].at);if(!pending.length)break;assert.ok(guard++<2000);const [id,timer]=pending[0];timers.delete(id);now=timer.at;timer.fn();}now=end;}};
+ return {get,stored(key){return store[key];},save(){return JSON.parse(store['banchoi.typhu.v1']);},advance(ms){const end=now+ms;let guard=0;while(true){const pending=[...timers.entries()].filter(([,t])=>t.at<=end).sort((a,b)=>a[1].at-b[1].at);if(!pending.length)break;assert.ok(guard++<2000);const [id,timer]=pending[0];timers.delete(id);now=timer.at;timer.fn();}now=end;}};
 }
 test('bankrupt human can choose spectate; bots advance and player controls stay disabled',()=>{
  const s=G.create(3,'hard');s.mode='infinite';s.phase='debt';s.debt={player:0,amount:99999,to:null};
@@ -146,4 +146,42 @@ test('restored full board announces saturation and saves its preparation clock',
  const s=G.create(4);s.round=10;s.board.forEach(t=>{if(['land','rail','utility'].includes(t.type))t.owner=t.id%5;});
  const ui=controller(s);assert.equal(ui.get('saturation-status').hidden,false);
  assert.ok(ui.get('saturation-status').textContent.includes('vòng 12'));assert.equal(ui.save().saturation.startRound,12);
+});
+
+test('Ty Phu restores audio pace motion and setup, and preserves new preferences on reload',()=>{
+ const s=G.create(2),store={'banchoi.typhu.preferences.v1':JSON.stringify({audio:true,pace:500,motion:true}),'banchoi.typhu.setup.v1':JSON.stringify({'player-name':'Duy',difficulty:'extreme',bots:'6',mode:'infinite'})};
+ const ui=controller(s,store);assert.equal(ui.get('audio').textContent,'Âm thanh: Bật');assert.equal(ui.get('pace').value,'500');assert.equal(ui.get('motion').checked,true);assert.equal(ui.get('player-name').value,'Duy');assert.equal(ui.get('difficulty').value,'extreme');
+ ui.get('audio').onclick();ui.get('pace').value='1800';ui.get('pace').onchange();
+ const reload=controller(s,{'banchoi.typhu.preferences.v1':ui.stored('banchoi.typhu.preferences.v1')});assert.equal(reload.get('audio').textContent,'Âm thanh: Tắt');assert.equal(reload.get('pace').value,'1800');assert.equal(reload.get('motion').checked,true);
+});
+test('Ty Phu completed games contribute to shared counts only once after restore',()=>{
+ const s=G.create(2);s.id='shared-ty';s.winner=0;s.phase='finished';
+ const ui=controller(s);const totals=ui.stored('banchoi.totals.v1');assert.equal(JSON.parse(totals).played,1);assert.equal(JSON.parse(totals).wins,1);
+ const reload=controller(ui.save(),{'banchoi.totals.v1':totals,'banchoi.typhu.stats':ui.stored('banchoi.typhu.stats')});assert.equal(JSON.parse(reload.stored('banchoi.totals.v1')).played,1);
+});
+
+test('ranked Ty Phu normalizes custom settings and registers its randomly selected map',()=>{
+ const ui=controller(G.create(2));ui.get('match-mode').value='ranked';ui.get('match-mode').onchange();
+ ui.get('initial-cash').value='10000';ui.get('bots').value='6';ui.get('difficulty').value='master';ui.get('start').onclick();
+ const state=ui.save(),map=G.mapConfig(state.mapId);assert.equal(state.ranked,true);assert.equal(state.players.length,4);assert.equal(state.difficulty,'easy');
+ assert.equal(state.initialCash,map.cash);assert.ok(state.players.every(p=>p.cash===map.cash));
+ assert.equal(JSON.parse(ui.stored('banchoi.totals.v1')).profile.active.typhu.id,state.id);
+});
+
+test('equipped shop avatar and piece appear on the real Ty Phu controller',()=>{
+ const s=G.create(2);const data={played:0,wins:0,recorded:{},streak:0,bestStreak:0,profile:{ratings:{uno:0,typhu:0},coins:0,owned:{'avatar-cat':true,'piece-crown':true},equipped:{avatar:'avatar-cat',piece:'piece-crown'}}};
+ const ui=controller(s,{'banchoi.totals.v1':JSON.stringify(data)});assert.equal(ui.get('players').children[0].children[0].textContent,'🐱');assert.equal(ui.save().piece,'♛');
+});
+
+test('Ty Phu hides personality labels while keeping names and selected difficulty',()=>{
+ const s=G.create(3,'easy');s.turn=2;const ui=controller(s);
+ assert.ok(!ui.get('players').children[2].children.some(n=>n.className==='bot-style'));
+ assert.ok(!ui.get('bot-quote').textContent.includes('Giữ tiền'));
+ assert.ok(ui.get('bot-quote').textContent.includes('Hoàng Nam'));assert.equal(ui.save().difficulty,'easy');
+});
+
+test('restored Ty Phu lineup keeps a random bot identity and portrait at its current seat',()=>{
+ const s=G.create(3,'medium','vietnam',[50,25,17]);s.turn=1;const ui=controller(s),bot=require('../public/bots').get('typhu',50);
+ assert.equal(ui.get('players').children[1].children[0].src,bot.avatar);assert.equal(ui.get('players').children[1].children[1].textContent,bot.name);
+ assert.ok(ui.get('bot-quote').textContent.includes(bot.name));assert.equal(ui.save().difficulty,'medium');
 });

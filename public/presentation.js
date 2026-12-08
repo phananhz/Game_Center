@@ -44,6 +44,7 @@
       confetti.setAttribute('aria-hidden', 'true');
       for (var i = 0; i < (window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 10 : 26); i++) {
         var piece = document.createElement('span');
+        if(window.GameStats&&window.GameStats.equipped('effect'))piece.textContent='★';
         piece.style.left = (i * 37 % 100) + '%';
         piece.style.background = ['#e6b654','#67b49b','#8e89d8','#e78c86'][i % 4];
         piece.style.animationDelay = (i % 7) * 0.09 + 's';

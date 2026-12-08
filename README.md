@@ -86,3 +86,48 @@ Trong Tiêu chuẩn / Vô hạn, nếu tất cả 28 tài sản (đất, ga, d�
 Sau 8 vòng bão hòa liên tiếp không ai phá sản: sinh tồn áp dụng thuế 8% / 12% tiền mặt, không thấp hơn thuế gốc; thẻ phạt ngân hàng và bảo trì ×2, tiền nộp ngân hàng không vào quỹ đỗ xe. Phá sản trước mốc này tính lại 8 vòng từ lần phá sản gần nhất; sinh tồn đã bắt đầu thì giữ cho đến quyết chiến. Thưởng giữa người chơi giữ nguyên. Bot ưu tiên trao đổi tối đa 2 ô mỗi bên giúp hoàn thành nhóm, vẫn giữ điều kiện lợi ích và chờ người chơi đồng ý.
 
 Mốc bão hòa và sinh tồn lưu cùng ván; bán tài sản lại ngân hàng không đặt lại mốc. Ván cũ đã đủ điều kiện được báo trước khi áp dụng. Chế độ theo vòng, thời gian và mục tiêu tài sản không áp dụng cơ chế này và giữ nguyên điều kiện kết thúc.
+
+## Ghi nhớ thống kê và cài đặt
+
+Bốn chỉ số ở sảnh đếm chung Uno và Cờ tỷ phú: ván hoàn thành, ván thắng, tỉ lệ thắng và chuỗi thắng tốt nhất. Chỉ đếm ván đã kết thúc; mã ván ngăn tính trùng khi khôi phục local/cloud. Số liệu cũ của hai game được gộp một lần, giữ chuỗi thắng tốt nhất đã có; vì dữ liệu cũ không đủ thứ tự kết thúc giữa hai game, chuỗi hiện tại chung bắt đầu từ các ván hoàn thành sau nâng cấp. Không thêm danh sách ván gần đây.
+
+Uno nhớ số bot, độ khó, mục tiêu giải đấu, âm thanh, nhịp bot và giảm hiệu ứng. Cờ tỷ phú nhớ toàn bộ thiết lập mở bàn, độ khó từng bot, cùng âm thanh, nhịp bot và giảm hiệu ứng. Lựa chọn giảm hiệu ứng đã lưu được ưu tiên hơn thiết lập mặc định của thiết bị.
+
+Dữ liệu lưu trong localStorage của cùng trình duyệt và địa chỉ web; không đồng bộ thống kê/cài đặt qua cloud. Đổi localhost sang IP LAN, đổi port hoặc sang tên miền Vercel sẽ dùng vùng lưu riêng. Xóa dữ liệu trình duyệt sẽ mất dữ liệu; nếu trình duyệt chặn lưu thì game vẫn chơi được nhưng không giữ dữ liệu qua lần tải lại.
+
+## Hồ sơ, rank, Xu và Shop
+
+Rank riêng cho Uno và Cờ tỷ phú; Xu và Kho đồ dùng chung trên cùng trình duyệt. Mỗi bậc có V → IV → III → II → I, hết cấp I lên bậc tiếp theo. Các mốc tổng:
+
+| Bậc | Điểm bắt đầu | Điểm mỗi cấp | Bot |
+|---|---:|---:|---|
+| Đồng | 0 | 100 | Dễ |
+| Bạc | 500 | 120 | Dễ |
+| Vàng | 1100 | 150 | Khó |
+| Bạch Kim | 1850 | 200 | Tinh anh |
+| Kim Cương | 2850 | 250 | Cực hạn |
+| Cao Thủ | 4100 | 300 | Bậc thầy |
+
+Cao Thủ I bắt đầu từ 5300 điểm, tiếp tục tích điểm ở cấp cao nhất. Trong một bậc, cấp cao hơn tăng trọng số tính chuỗi nước đi Uno / độ sâu lập kế hoạch xây dựng. Bot không được thêm vốn, sửa xác suất hoặc đọc tương lai. Những mức Tinh anh / Cực hạn / Bậc thầy của Uno tìm chuỗi bài trên tay mình và dùng số bài công khai; Cờ tỷ phú tăng tầm dự báo và độ sâu tìm kiếm có giới hạn. Chưa có bảo đảm tỉ lệ thắng giữa các mức AI trên mọi tình huống.
+
+Đấu hạng Uno cố định 2 bot và một ván cổ điển; Cờ tỷ phú cố định 3 bot, chế độ tiêu chuẩn, chọn ngẫu nhiên đều một trong 10 bản đồ. Vốn đầu ván theo bản đồ, bằng nhau cho tất cả; thưởng Xuất phát gốc 200. Các luật bão hòa / quyết chiến / thị trường vẫn hoạt động. Đấu thường giữ tùy chỉnh và không thay đổi điểm rank.
+
+Thắng hạng: +35 / 40 / 45 / 50 / 55 / 60 điểm theo bậc lúc mở ván. Thua: -8 / 12 / 16 / 20 / 24 / 28, không âm điểm. Bỏ dở ván hạng rồi mở ván mới cùng game tính một lần trừ điểm; tải lại hoặc tiếp tục ván không trừ. Màn ghép bàn ở giữa màn hình có đội hình avatar, hiệu ứng vòng sáng, hạt sáng và hỗ trợ giảm chuyển động. Hủy ghép hoặc ẩn trang sẽ hủy timer; chỉ tạo ván và bốc map sau khi ghép xong.
+
+Ván đăng ký từ bản này khi kết thúc nhận 20 xu, thắng thêm 30; thắng Khó/Tinh anh thêm 15, Cực hạn/Bậc thầy thêm 30. Ván cũ không nhận thưởng hồi tố. Ghi nhận thống kê, thưởng Xu, rank và thành tích trong cùng một lần ghi localStorage; mã ván ngăn nhận lặp khi khôi phục. Có 12 thành tích, tự trao thưởng một lần.
+
+Shop gồm 12 vật phẩm ngoại hình vĩnh viễn: avatar, quân cờ, mặt sau bài, màu bàn, khung và hiệu ứng chiến thắng. Mua bằng Xu rồi trang bị trong Kho đồ, có thể quay về mặc định. Một số món yêu cầu rank ở ít nhất một game. Avatar và khung dùng trên sảnh / ghép bàn / bàn chơi; quân cờ dùng trong Cờ tỷ phú. Không có vật phẩm đổi xúc xắc, tăng tiền trong ván hoặc mua điểm rank.
+
+Hồ sơ và giao dịch Shop là dữ liệu local, chưa có tài khoản, đồng bộ hồ sơ cloud hoặc cơ chế chống sửa localStorage. Chỉ phù hợp tiến trình chơi cá nhân; không dùng làm cơ sở giải thưởng / bảng xếp hạng có giá trị. Bộ test kiểm tra ngưỡng rank, chống thưởng trùng, mua / trang bị, random cùng seed giữa các mức bot, không đọc bài ẩn, hủy ghép bàn và ván giả lập. Font Noto Sans Latin/tiếng Việt đi kèm giấy phép OFL tại `public/fonts`, tải từ chính ứng dụng.
+
+## Cá tính bot và đối đầu
+
+Mỗi game có 50 bot với định danh cố định tại `public/bots.js`, tổng cộng 100 chân dung SVG riêng. Sáu bot đầu giữ định danh cũ để tương thích hồ sơ; các bot còn lại có tổ hợp thiên hướng / tham số riêng. Uno có Tấn công / Kiên nhẫn / Xả điểm / Đọc nhịp / Gom màu / Linh hoạt; Cờ tỷ phú có Săn đấu giá / Giữ tiền / Kiến thiết / Gom ga / Đàm phán / Linh hoạt. Phong cách là thiên hướng quyết định: ưu tiên lá trên tay, ngân sách dự phòng, giá đấu hoặc đầu tư xây dựng; không tăng vốn, sửa xúc xắc / trộn bài, thêm lượt hoặc đọc thông tin ẩn. Các nhân vật vẫn đi theo độ khó và cấp của rank từng game, không có bot luôn ở mức khó bất kể rank. Thống kê đối đầu không được dùng làm đầu vào nâng sức mạnh hay nhắm riêng người chơi.
+
+Sảnh có nút Đối thủ với bộ lọc theo game, tìm tên / phong cách, chân dung, độ khó theo rank và số lần gặp. Từ ba ván gặp trở lên hiện Đối thủ quen mặt. Ghép bàn và chỗ ngồi hiển thị phong cách; lời thoại ngắn dựa trên trạng thái công khai, không dùng random và không ghi dồn vào nhật ký.
+
+Đối đầu được ghi khi ván kết thúc trong cùng lần lưu thống kê / thưởng; mã ván chống tính trùng. Bạn vô địch tính thắng đối đầu các bot không đồng vô địch; bot nào vô địch tính thua với bot đó; nếu cả hai đồng vô địch thì hòa. Bot không vô địch ở ván bạn thua chỉ tăng số lần cùng bàn, không bịa kết quả đối đầu. Dữ liệu cũ không đủ thông tin đối thủ sẽ không suy diễn lại lịch sử; không thêm danh sách ván gần đây. Tiến độ đối đầu lưu local cùng hồ sơ, không thay đổi rank / số xu / RNG.
+
+Mỗi ván mới ghép ngẫu nhiên các bot từ pool 50, không lặp trong bàn, không phân bot cụ thể cho rank nào. Màn ghép bàn chọn đội hình trước và truyền nguyên đội hình đó vào ván; nhận diện bot không phụ thuộc vị trí ngồi. Danh sách lưu bằng `botIds` cùng ván; ván cũ chưa có danh sách tiếp tục dùng sáu định danh cũ. Giải Uno nhiều ván giữ đội hình trong cùng giải để bảng điểm không đổi người giữa chừng.
+
+Bốc bot dùng nguồn ngẫu nhiên riêng (Web Crypto khi có, bộ sinh riêng khi không có), không tiêu thụ `Math.random` của chia bài hoặc RNG xúc xắc. Cả 50 bot đều dùng độ khó / độ sâu theo rank hiện tại; phong cách không tạo một bot luôn khó ở rank thấp. Bộ test kiểm tra 50 tên / phong cách / vector ưu tiên riêng mỗi game, chọn ngẫu nhiên không trùng, truyền đúng đội hình từ ghép vào bàn, lưu đối đầu theo ID và cùng seed giữ nguyên chia bài / xúc xắc khi đổi danh tính bot.

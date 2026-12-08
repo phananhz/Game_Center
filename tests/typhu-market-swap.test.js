@@ -26,7 +26,7 @@ function exchange(level='hard'){
  return s;
 }
 test('bots proactively offer a mutual group exchange, explain it and wait for human approval',()=>{
- for(const level of ['super-easy','easy','medium','hard']){
+ for(const level of ['medium','hard']){
   const s=exchange(level);a.equal(G.bot(s),true);a.ok(s.offer,'missing swap for '+level);a.deepEqual(s.offer.give,[6]);a.deepEqual(s.offer.want,[3]);
   a.equal(s.board[6].owner,1);a.match(G.tradeExplanation(s,s.offer),/sẽ đủ nhóm/);
   a.equal(G.answerOffer(s,true),true);a.equal(s.board[3].owner,1);a.equal(s.board[6].owner,0);
@@ -39,4 +39,19 @@ test('mutual swaps respect human rejection cooldown and do not interrupt play',(
 test('bot-to-bot swaps satisfy the selling policy and transfer atomically',()=>{
  const s=exchange();for(const id of [3,8,9])s.board[id].owner=2;
  a.equal(G.bot(s),true);a.equal(s.board[3].owner,1);a.equal(s.board[6].owner,2);
+});
+
+test('novice bots do not proactively complete groups through trading',()=>{
+ for(const level of ['super-easy','easy']){
+  const s=exchange(level);const rng=s.rng;G.bot(s);
+  a.ok(!s.offer);a.equal(s.board[3].owner,0);a.equal(s.board[6].owner,1);a.equal(s.rng,rng);
+ }
+});
+test('Bronze bot builds at most one house per turn and preserves its cash reserve',()=>{
+ const s=G.create(2,'easy');s.turn=1;s.phase='end';s.players[1].cash=3000;
+ s.board[1].owner=s.board[3].owner=1;
+ G.bot(s);a.equal(s.board[1].level+s.board[3].level,1);
+ const saved=JSON.parse(JSON.stringify(s));G.bot(saved);a.equal(saved.board[1].level+saved.board[3].level,1);
+ s.turnSerial++;s.phase='end';G.bot(s);a.equal(s.board[1].level+s.board[3].level,2);
+ s.turnSerial++;s.phase='end';s.players[1].cash=660;G.bot(s);a.equal(s.board[1].level+s.board[3].level,2);
 });

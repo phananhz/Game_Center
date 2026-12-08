@@ -26,8 +26,8 @@ function controller(initial, extraStore={}) {
   function get(id){return nodes[id] || (nodes[id]=node());}
   get('table').hidden=true;get('modal').hidden=true;
   const document={getElementById:get,createElement:node,body:node(),activeElement:node()};
-  vm.runInNewContext(fs.readFileSync(require.resolve('../public/app'),'utf8'),{
-    Uno,document,window:{pageXOffset:0,pageYOffset:0,matchMedia(){return {matches:false};}},
+  vm.runInNewContext(fs.readFileSync(require.resolve('../public/stats.js'),'utf8')+'\n'+fs.readFileSync(require.resolve('../public/app'),'utf8'),{
+    Uno,document,window:{BotRoster:require('../public/bots'),pageXOffset:0,pageYOffset:0,matchMedia(){return {matches:false};}},
     localStorage:{getItem(k){return store[k]||null;},setItem(k,v){store[k]=v;}},
     setTimeout(fn,delay){timers.set(++id,{fn,at:now+delay});return id;},clearTimeout(id){timers.delete(id);}
   });
@@ -141,4 +141,38 @@ test('pausing during a +4 animation resumes into the required decision',()=>{
  const ui=controller(s);ui.advance(1300);assert.ok(ui.save().pendingDrawFour);
  ui.get('pause').onclick();ui.advance(850);ui.get('resume-play').onclick();assert.equal(ui.get('modal').hidden,false);
  ui.get('accept-four').onclick();ui.advance(850);assert.equal(ui.save().pendingDrawFour,null);
+});
+
+test('home counters include Ty Phu and persist shared completed Uno wins after reload',()=>{
+ const finished=fixture();finished.winner=0;finished.id='shared-uno';
+ const ui=controller(finished,{'banchoi.typhu.stats':JSON.stringify({played:2,wins:1,ids:{old:true}})});
+ assert.equal(ui.get('stats-played').textContent,3);assert.equal(ui.get('stats-wins').textContent,2);assert.equal(ui.get('stats-rate').textContent,'67%');
+ const reload=controller(ui.save(),{'banchoi.totals.v1':ui.stored('banchoi.totals.v1'),'banchoi.stats.v1':ui.stored('banchoi.stats.v1')});
+ assert.equal(reload.get('stats-played').textContent,3);
+});
+test('Uno setup, pace and reduced motion survive reload and opening setup again',()=>{
+ const settings={'banchoi.uno.setup.v1':JSON.stringify({bots:'6',difficulty:'hard','series-mode':'1000'}),'banchoi.pace':'700','banchoi.motion':'reduce'};
+ const ui=controller(fixture(),settings);assert.equal(ui.get('bot-pace').value,'700');assert.equal(ui.get('reduce-motion').checked,true);
+ ui.get('open-setup').onclick();assert.equal(ui.get('bots').value,'6');assert.equal(ui.get('difficulty').value,'hard');assert.equal(ui.get('series-mode').value,'1000');
+ ui.get('bots').value='4';ui.get('bots').onchange();
+ const reload=controller(fixture(),{'banchoi.uno.setup.v1':ui.stored('banchoi.uno.setup.v1')});reload.get('open-setup').onclick();assert.equal(reload.get('bots').value,'4');
+});
+
+test('ranked Uno setup locks custom fields and opens a rank-controlled registered game',()=>{
+ const ui=controller(fixture());ui.get('open-setup').onclick();ui.get('match-mode').value='ranked';ui.get('match-mode').onchange();
+ assert.equal(ui.get('bots').disabled,true);assert.equal(ui.get('uno-custom-settings').hidden,true);ui.get('start').onclick();
+ const state=ui.save();assert.equal(state.ranked,true);assert.equal(state.difficulty,'easy');assert.equal(state.hands.length,3);assert.equal(state.series,undefined);
+ assert.equal(JSON.parse(ui.stored('banchoi.totals.v1')).profile.active.uno.id,state.id);
+});
+
+test('Uno seats hide personality labels and keep public quotes and difficulty',()=>{
+ const ui=controller(fixture(1));const seat=ui.get('opponents').children[0];
+ assert.ok(!seat.children[0].children.some(n=>n.children&&n.children.some(c=>c.className==='bot-style')));
+ assert.ok(ui.get('bot-quote').textContent.includes('Mây'));assert.equal(ui.save().difficulty,'medium');
+});
+
+test('restored Uno lineup uses selected bot names and personality beyond the original six',()=>{
+ const s=Uno.create(2,'easy',[50,17]);s.turn=1;const ui=controller(s);const text=JSON.stringify(ui.get('opponents').children.map(n=>n.children[0].children[1].children.map(c=>c.textContent)));
+ assert.ok(text.includes(require('../public/bots').get('uno',50).name));assert.ok(ui.get('bot-quote').textContent.includes(require('../public/bots').get('uno',50).name));
+ assert.equal(ui.save().difficulty,'easy');assert.deepEqual(ui.save().botIds,[0,50,17]);
 });
