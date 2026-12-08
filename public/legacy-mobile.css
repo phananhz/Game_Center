@@ -1,0 +1,32 @@
+/* IE Mobile uses explicit widths and margins rather than Grid, gap or min(). */
+.legacy-mobile .profile-dialog{width:90%;max-width:900px;box-sizing:border-box}
+.legacy-mobile .shop-grid{display:block}
+.legacy-mobile .shop-card{display:inline-block;vertical-align:top;width:30%;margin:1%;box-sizing:border-box}
+.legacy-mobile .profile-actions button,.legacy-mobile .profile-tabs button,.legacy-mobile .bottom button{margin:4px}
+.legacy-mobile body>.overlay.matchmaking{display:block;overflow:auto;background:#080e20;padding:8px;box-sizing:border-box}
+.legacy-mobile .matchmaking .match-panel{width:820px;max-width:100%;margin:12px auto;box-sizing:border-box;box-shadow:none}
+.legacy-mobile .match-versus,.legacy-mobile .match-seats{display:block}
+.legacy-mobile .match-human{display:block;margin:10px auto}
+.legacy-mobile .match-player-portrait{margin:0 auto}
+.legacy-mobile .match-seat{display:inline-block;vertical-align:top;width:28%;margin:1%;box-sizing:border-box}
+.legacy-mobile .match-vs,.legacy-mobile .match-atmosphere{display:none}
+.legacy-mobile .matchmaking *,.legacy-mobile .matchmaking *:before,.legacy-mobile .matchmaking *:after{animation:none!important;transition:none!important}
+.legacy-mobile .match-panel:before,.legacy-mobile .match-emblem:before,.legacy-mobile .match-emblem:after{display:none}
+@media(max-width:700px){
+ .legacy-mobile .rank-cards,.legacy-mobile .profile-top,.legacy-mobile .profile-actions{display:block}
+ .legacy-mobile .rank-card{margin-bottom:10px}
+ .legacy-mobile .shop-card{display:block;width:100%;margin:0 0 10px}
+ .legacy-mobile .dialog{width:100%;max-width:100%;max-height:85vh;box-sizing:border-box;overflow:auto}
+ .legacy-mobile #players{display:block;white-space:normal}
+ .legacy-mobile #players .player{display:inline-block;vertical-align:top;width:48%;min-width:0;margin:1%;box-sizing:border-box}
+ .legacy-mobile .board-scroll{width:100%;overflow-x:auto;-ms-overflow-style:scrollbar}
+ .legacy-mobile #board{width:480px;min-width:480px;height:400px;min-height:400px}
+ .legacy-mobile #center{overflow:auto}
+ .legacy-mobile .property-sidebar{width:100%;max-height:none;box-sizing:border-box}
+ .legacy-mobile .bottom,.legacy-mobile .settings{display:block}
+ .legacy-mobile .bottom label{display:inline-block;margin:5px}
+ .legacy-mobile .settings label{display:block;width:100%;margin:8px 0}
+ .legacy-mobile .game-top button{margin:3px;min-height:40px}
+ .legacy-mobile .travel-token{transition:none}
+ .legacy-mobile .rolling .dice-face,.legacy-mobile .money-float{animation:none}
+}

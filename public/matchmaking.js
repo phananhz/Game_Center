@@ -35,7 +35,7 @@
   function stop(){if(active!==token)return;finish();}
   token.cancel=stop;cancel.onclick=stop;cancel.focus();
   function later(fn,ms){token.timers.push(setTimeout(function(){if(active===token)fn();},ms));}
-  var reduced=!!(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var reduced=root.LegacyMobile===true||!!(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var motion=document.getElementById(game==='uno'?'reduce-motion':'motion');if(motion&&motion.checked)reduced=true;
   if(reduced)layer.className+=' match-reduced';
   later(function(){cards.forEach(function(card,i){card.className+=' found';card.children[1].textContent=names[i];if(root.GameStats.rival){var rival=root.GameStats.rival(game,lineup?lineup[i]:i+1);if(rival.met){var score=node('span','Bạn '+rival.wins+'–'+rival.losses+' bot',card,'match-rival-score');score.title='Kết quả vô địch trong các ván đã gặp nhau';}}});fill.style.width='65%';status.textContent='Đã tìm đủ '+names.length+' bot · Cùng luật, cùng vốn, không có ưu đãi.';},reduced?100:900);

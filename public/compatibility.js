@@ -1,0 +1,1 @@
+(function(){'use strict';var legacy=!!document.documentMode||/Windows Phone|IEMobile/i.test(navigator.userAgent);window.LegacyMobile=legacy;if(legacy)document.documentElement.className+=' legacy-mobile';}());
