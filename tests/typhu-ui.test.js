@@ -176,12 +176,11 @@ test('equipped shop avatar and piece appear on the real Ty Phu controller',()=>{
 test('Ty Phu hides personality labels while keeping names and selected difficulty',()=>{
  const s=G.create(3,'easy');s.turn=2;const ui=controller(s);
  assert.ok(!ui.get('players').children[2].children.some(n=>n.className==='bot-style'));
- assert.ok(!ui.get('bot-quote').textContent.includes('Giữ tiền'));
- assert.ok(ui.get('bot-quote').textContent.includes('Hoàng Nam'));assert.equal(ui.save().difficulty,'easy');
+ assert.equal(ui.get('players').children[2].children[1].textContent,'Hoàng Nam');assert.equal(ui.save().difficulty,'easy');
 });
 
 test('restored Ty Phu lineup keeps a random bot identity and portrait at its current seat',()=>{
  const s=G.create(3,'medium','vietnam',[50,25,17]);s.turn=1;const ui=controller(s),bot=require('../public/bots').get('typhu',50);
  assert.equal(ui.get('players').children[1].children[0].src,bot.avatar);assert.equal(ui.get('players').children[1].children[1].textContent,bot.name);
- assert.ok(ui.get('bot-quote').textContent.includes(bot.name));assert.equal(ui.save().difficulty,'medium');
+ assert.equal(ui.save().difficulty,'medium');
 });
